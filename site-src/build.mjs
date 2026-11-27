@@ -56,6 +56,17 @@ const footer = (l) => `<footer class="site-foot">
   </div>
 </footer>`;
 
+/** BreadcrumbList for every indexable inner page: Home → this page. */
+function breadcrumb(meta, url) {
+  if (meta.noindex || meta.path === '/') return '';
+  const name = meta.title.split(' — ')[0];
+  const ld = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Trillion Euro', item: SITE + '/' },
+    { '@type': 'ListItem', position: 2, name, item: url },
+  ] };
+  return `<script type="application/ld+json">${JSON.stringify(ld)}</script>`;
+}
+
 function page(meta, body, l) {
   const prefix = l === 'en' ? '' : `/${l}`;
   const url = SITE + prefix + meta.path;
@@ -92,7 +103,7 @@ ${alt}<meta name="theme-color" content="#02040b">
 <link rel="preload" href="/assets/mv/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/mv/mv.css?v=${ASSET_V}">
 <script>document.documentElement.className='js'</script>
-${meta.jsonld ? `<script type="application/ld+json">${JSON.stringify(meta.jsonld)}</script>` : ''}
+${meta.jsonld ? `<script type="application/ld+json">${JSON.stringify(meta.jsonld)}</script>` : ''}${breadcrumb(meta, url)}
 <script defer src="/_vercel/insights/script.js"></script>
 <script defer src="/_vercel/speed-insights/script.js"></script>
 </head>

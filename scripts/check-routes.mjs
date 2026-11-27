@@ -80,8 +80,8 @@ const cases = [
   [T, '/sitemap.xml',   'serve',    '/api/mv-sitemap'],
   [T, '/robots.txt',    'serve',    '/robots.txt'],
   [T, '/_vercel/insights/script.js', 'serve', '/_vercel/insights/script.js'],
-  [T, '/quadrillioneuro/',          'redirect', 'https://quadrillioneuro.com/'],
-  [T, '/quadrillioneuro/auction.html','redirect','https://quadrillioneuro.com/auction.html'],
+  [T, '/quadrillioneuro/',          'redirect', 'https://www.quadrillioneuro.com/'],
+  [T, '/quadrillioneuro/auction.html','redirect','https://www.quadrillioneuro.com/auction.html'],
 
   // apex -> www is a Vercel domain redirect (outside vercel.json); www serves directly
   ['www.trillioneuro.com',     '/countries', 'serve', '/countries.html'],

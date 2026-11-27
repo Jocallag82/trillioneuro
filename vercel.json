@@ -26,6 +26,19 @@
       "continue": true
     },
     {
+      "src": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "trillioneuro.vercel.app"
+        }
+      ],
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow"
+      },
+      "continue": true
+    },
+    {
       "src": "/rateme(?:/.*)?",
       "status": 404,
       "dest": "/__rateme-not-served"
@@ -44,7 +57,7 @@
         }
       ],
       "headers": {
-        "Location": "https://quadrillioneuro.com/"
+        "Location": "https://www.quadrillioneuro.com/"
       },
       "status": 308
     },
@@ -62,7 +75,7 @@
         }
       ],
       "headers": {
-        "Location": "https://quadrillioneuro.com/$1"
+        "Location": "https://www.quadrillioneuro.com/$1"
       },
       "status": 308
     },

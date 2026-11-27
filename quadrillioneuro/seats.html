@@ -9,16 +9,16 @@
 <meta name="description" content="Trillioneuro is a free public list where your place is fixed by when you joined. Quadrillioneuro is the opposite: the single most contested seat — #1 in the world, #1 in your country — goes to whoever wants it most. Register free, no bid yet.">
 <meta name="keywords" content="quadrillioneuro, top of history, world number one, country leaderboard, auction, contested seat">
 <meta name="author" content="Quadrillioneuro">
-<meta name="robots" content="index, follow">
-<link rel="canonical" href="https://quadrillioneuro.com/">
+<meta name="robots" content="noindex, follow">
+
 
 <!-- Open Graph -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Quadrillioneuro">
-<meta property="og:url" content="https://quadrillioneuro.com/">
+<meta property="og:url" content="https://www.quadrillioneuro.com/">
 <meta property="og:title" content="Some Places in History Aren't Given. They're Won.">
 <meta property="og:description" content="The auction for the most contested seat in history: #1 in the world, #1 in your country. Register free — no bid, no card, until bidding opens.">
-<meta property="og:image" content="https://quadrillioneuro.com/og-image.png">
+<meta property="og:image" content="https://www.quadrillioneuro.com/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="en_IE">
@@ -28,7 +28,7 @@
 <meta name="twitter:site" content="@quadrillioneuro">
 <meta name="twitter:title" content="Some Places in History Aren't Given. They're Won.">
 <meta name="twitter:description" content="The auction for the most contested seat in history: #1 in the world, #1 in your country. Free to register.">
-<meta name="twitter:image" content="https://quadrillioneuro.com/og-image.png">
+<meta name="twitter:image" content="https://www.quadrillioneuro.com/og-image.png">
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='90'%20x='5'%3E%E2%82%AC%3C/text%3E%3C/svg%3E">
 <meta name="theme-color" content="#060606">
@@ -346,20 +346,20 @@ footer { border-top: 1px solid var(--line); padding: 40px 20px; text-align: cent
   "@graph": [
     {
       "@type": "WebSite",
-      "@id": "https://quadrillioneuro.com/#website",
-      "url": "https://quadrillioneuro.com/",
+      "@id": "https://www.quadrillioneuro.com/#website",
+      "url": "https://www.quadrillioneuro.com/",
       "name": "Quadrillioneuro",
       "description": "Trillioneuro is a free public list where your place is fixed by when you joined. Quadrillioneuro is the opposite: the single most contested seat — #1 in the world, #1 in your country — goes to whoever wants it most. Register free, no bid yet.",
       "inLanguage": "en-IE",
       "publisher": {
-        "@id": "https://quadrillioneuro.com/#org"
+        "@id": "https://www.quadrillioneuro.com/#org"
       }
     },
     {
       "@type": "Organization",
-      "@id": "https://quadrillioneuro.com/#org",
+      "@id": "https://www.quadrillioneuro.com/#org",
       "name": "Quadrillioneuro",
-      "url": "https://quadrillioneuro.com/",
+      "url": "https://www.quadrillioneuro.com/",
       "address": {
         "@type": "PostalAddress",
         "addressCountry": "IE"
@@ -459,7 +459,7 @@ footer { border-top: 1px solid var(--line); padding: 40px 20px; text-align: cent
 <!-- LINEAGE -->
 <div class="lineage reveal" id="about">
   <h2>Part of the <i>same record.</i></h2>
-  <p>Quadrillioneuro is built on the same foundation as <a href="https://trillioneuro.com" target="_blank" rel="noopener">Trillioneuro</a> — the free, permanent public record of founding names. That project answers "were you here." This one answers "were you the best."</p>
+  <p>Quadrillioneuro is built on the same foundation as <a href="https://www.trillioneuro.com" target="_blank" rel="noopener">Trillioneuro</a> — the free, permanent public record of founding names. That project answers "were you here." This one answers "were you the best."</p>
   <p>Nothing here is a financial product, investment, or game of chance. It's an auction for a symbolic title, decided by who wants it most.</p>
 </div>
 
@@ -488,7 +488,7 @@ footer { border-top: 1px solid var(--line); padding: 40px 20px; text-align: cent
   </details>
   <details class="faq-item">
     <summary>What's the difference between this and Trillioneuro?</summary>
-    <p><a href="https://trillioneuro.com" target="_blank" rel="noopener">Trillioneuro</a> is a free, permanent record of everyone who was here — join order never changes. Quadrillioneuro is the opposite mechanic: one seat per country (plus the World seat), won by whoever wants it most, and re-contested each season.</p>
+    <p><a href="https://www.trillioneuro.com" target="_blank" rel="noopener">Trillioneuro</a> is a free, permanent record of everyone who was here — join order never changes. Quadrillioneuro is the opposite mechanic: one seat per country (plus the World seat), won by whoever wants it most, and re-contested each season.</p>
   </details>
   <details class="faq-item">
     <summary>What happens if I lose a bidding season?</summary>
@@ -965,7 +965,7 @@ function finishClaim(name, seat, position, refCode, seatTotal) {
       : `<b>${seatLabel(seat)}</b> now has <b>${total.toLocaleString()}</b> of the ${THRESHOLD.toLocaleString()} registrations needed before bidding can open. <b>${left.toLocaleString()}</b> to go.`;
   }
 
-  const link = 'https://quadrillioneuro.com/?r=' + (refCode || '');
+  const link = 'https://www.quadrillioneuro.com/?r=' + (refCode || '');
   document.getElementById('ref-link').textContent = link;
   document.getElementById('ref-link').dataset.link = link;
   document.getElementById('mform').classList.add('gone');
@@ -987,7 +987,7 @@ function finishClaim(name, seat, position, refCode, seatTotal) {
 function shareX() {
   track('share', { via: 'x' });
   const seatName = document.getElementById('sc-seat').textContent;
-  const link = document.getElementById('ref-link').dataset.link || 'https://quadrillioneuro.com';
+  const link = document.getElementById('ref-link').dataset.link || 'https://www.quadrillioneuro.com';
   const left = Math.max(THRESHOLD - (lastClaim.total || 0), 0);
   const text = encodeURIComponent(
     left > 0
@@ -998,7 +998,7 @@ function shareX() {
 }
 function copyLink() {
   track('share', { via: 'copy_link' });
-  const link = document.getElementById('ref-link').dataset.link || 'https://quadrillioneuro.com';
+  const link = document.getElementById('ref-link').dataset.link || 'https://www.quadrillioneuro.com';
   navigator.clipboard?.writeText(link).then(() => {
     const b = document.querySelector('.share-copy');
     const t = b.textContent; b.textContent = 'Copied ✓';
