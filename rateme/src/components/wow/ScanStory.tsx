@@ -47,7 +47,7 @@ export async function ScanStory() {
               <div className="ph-screen s0">
                 <div className="cam">
                   <div className="cam-card">
-                    <p className="cam-brand"><LogoMark size={18} /> RateMe<b>.ie</b></p>
+                    <p className="cam-brand"><LogoMark size={18} /><span>RateMe<b>.ie</b></span></p>
                     <p className="cam-q">How did we do?</p>
                     <div className="cam-qr" dangerouslySetInnerHTML={{ __html: qr }} />
                   </div>
@@ -59,7 +59,7 @@ export async function ScanStory() {
               {/* 2. Rate */}
               <div className="ph-screen s1">
                 <div className="rt">
-                  <p className="rt-brand"><LogoMark size={18} /> RateMe<b>.ie</b></p>
+                  <p className="rt-brand"><LogoMark size={18} /><span>RateMe<b>.ie</b></span></p>
                   <p className="rt-q">How did we do?</p>
                   <p className="rt-biz">Sample Plumbing &amp; Heating</p>
                   <div className="rt-stars">{[1, 2, 3, 4, 5].map((n) => <Star key={n} style={{ '--i': n } as React.CSSProperties} />)}</div>

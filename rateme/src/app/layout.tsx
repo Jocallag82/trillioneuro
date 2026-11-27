@@ -20,7 +20,11 @@ export const viewport: Viewport = { themeColor: '#1d4a35', width: 'device-width'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IE" className={figtree.variable}>
+    <html lang="en-IE" className={figtree.variable} suppressHydrationWarning>
+      <head>
+        {/* Lets the homepage hide animated sections until they scroll in. Self-cancels if the scripts never start, so content can't stay hidden. */}
+        <script dangerouslySetInnerHTML={{ __html: "var d=document.documentElement;d.classList.add('js');setTimeout(function(){if(!d.classList.contains('wow'))d.classList.remove('js')},5000)" }} />
+      </head>
       <body className="min-h-screen antialiased">
         <a href="#main" className="skip-link">Skip to content</a>
         <SiteHeader />

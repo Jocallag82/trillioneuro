@@ -18,7 +18,7 @@ export function WowEffects() {
   useEffect(() => {
     const root = document.documentElement;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    root.classList.add('js');
+    root.classList.add('js', 'wow');
     const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
     // Reveal on scroll.
