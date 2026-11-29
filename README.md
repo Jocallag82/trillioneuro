@@ -179,8 +179,7 @@ node scripts/check-routes.mjs        # replays the table in order, asserts every
 2. Supabase keys are already wired into the four HTML files. They are *publishable* keys and
    are meant to ship in the browser — access is gated by column grants and RLS, not by
    hiding the key. There is no service-role key anywhere in this repo, and there must never be.
-3. `.github/workflows/keep-alive.yml` reads one row daily so the free-tier project is never
-   paused for inactivity.
+3. No keep-alive job: the Supabase project is on the Pro plan, which never pauses for inactivity.
 
 ## Two things are required before this can convert anyone
 
