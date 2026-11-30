@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Vercel "Ignored Build Step" for the rateme-ie project (Root Directory: rateme/),
+# run from rateme/vercel.json as:
+#   bash vercel-ignore-build main
+# Exit 1 = build, exit 0 = skip.
+#
+# rateme-ie builds from the trillioneuro repo, so without this every push to
+# any branch rebuilt RateMe (and emptied rateme.ie's cache) even when nothing in
+# rateme/ changed. Builds only main; skips [skip deploy] commits and commits
+# that touch nothing in rateme/ that ships (docs, scripts, tests, SQL migrations).
+set -u
+BRANCH="${1:-main}"
+if [ "${VERCEL_GIT_COMMIT_REF:-}" != "$BRANCH" ]; then
+  echo "Skipping build for '${VERCEL_GIT_COMMIT_REF:-unknown}' (only '$BRANCH' deploys)."
+  exit 0
+fi
+
+if printf '%s' "${VERCEL_GIT_COMMIT_MESSAGE:-}" | grep -qiF '[skip deploy]'; then
+  echo "Skipping: commit message says [skip deploy]."
+  exit 0
+fi
+
+PREV="${VERCEL_GIT_PREVIOUS_SHA:-}"
+if [ -n "$PREV" ] && git cat-file -e "$PREV^{commit}" 2>/dev/null; then
+  # --relative: only files under rateme/, paths relative to it.
+  SHIPPED=$(git diff --name-only --relative "$PREV" HEAD | grep -vE '^(docs/|scripts/|tests/|migrations/|.*\.md$|.*\.test\.[jt]sx?$|.*\.spec\.[jt]sx?$|playwright\.config\.ts$|vitest\.config\.mts$)' || true)
+  if [ -z "$SHIPPED" ]; then
+    echo "Skipping: nothing in rateme/ that ships changed since $PREV."
+    exit 0
+  fi
+fi
+
+echo "Building ${VERCEL_GIT_COMMIT_REF}."
+exit 1
