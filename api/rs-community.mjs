@@ -4,7 +4,7 @@
 // replies or member identities, which stay inside the members-only app.
 // A community is indexable once it has INDEX_MIN members; until then the page
 // is noindex so empty communities don't become thin search results.
-import { rpc } from './_te/lib.mjs';
+import { rpc } from './_mv.mjs';
 
 export const SITE = 'https://www.ripestream.com';
 export const INDEX_MIN = 3;

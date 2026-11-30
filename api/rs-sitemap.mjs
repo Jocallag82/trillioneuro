@@ -1,6 +1,6 @@
 // GET /sitemap.xml on ripestream.com — static pages plus the community
 // directory and each community that is indexable (see rs-community.mjs).
-import { rpc } from './_te/lib.mjs';
+import { rpc } from './_mv.mjs';
 import { SITE, indexable } from './rs-community.mjs';
 
 const STATIC = [['/', null], ['/communities', null], ['/privacy', '2026-10-27'], ['/terms', '2026-10-17']];

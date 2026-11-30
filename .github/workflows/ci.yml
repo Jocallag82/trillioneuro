@@ -1,0 +1,39 @@
+# Quality gate on every push to main and every PR: unit tests, route and
+# vercel.json checks, and the curriculum quality gate. No dependencies to
+# install. Public repo, so GitHub-hosted minutes are free.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Unit tests
+        run: node --test scripts/*.test.mjs
+
+      - name: Routes and vercel.json
+        run: |
+          node scripts/check-routes.mjs
+          node scripts/check-vercel-json.mjs
+
+      - name: Curriculum quality gate
+        run: node scripts/quality-gate.mjs "$RUNNER_TEMP/quality-report.json"
