@@ -2,7 +2,7 @@ import 'server-only';
 import { sql } from './db';
 import { env, isProduction } from './env';
 
-type Mail = { to: string; subject: string; text: string; template: string };
+type Mail = { to: string; subject: string; text: string; template: string; replyTo?: string };
 
 /**
  * Every message is written to email_outbox first (an auditable record), then delivered
@@ -21,7 +21,7 @@ export async function sendEmail(mail: Mail): Promise<{ delivered: boolean }> {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${env.resendApiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: env.emailFrom, to: [mail.to], subject: mail.subject, text: mail.text }),
+      body: JSON.stringify({ from: env.emailFrom, to: [mail.to], subject: mail.subject, text: mail.text, ...(mail.replyTo ? { reply_to: mail.replyTo } : {}) }),
       signal: AbortSignal.timeout(8000),
     });
     const body = (await r.json().catch(() => ({}))) as { id?: string; message?: string };
@@ -73,6 +73,10 @@ export const templates = {
     text: approved
       ? `Good news — we've verified that you manage ${business} on RateMe.ie.\n\nNext step: ${link}${sig}`
       : `We weren't able to verify that you manage ${business}.${notes ? `\n\nReason: ${notes}` : ''}\n\nYou can try another verification method here: ${link}${sig}`,
+  }),
+  dataRequestAlert: (kind: string, from: string, details: string, adminLink: string) => ({
+    subject: `Privacy/legal request (${kind.replace('_', ' ')}): reply within one month`,
+    text: `A request came in through rateme.ie.\n\nType: ${kind}\nFrom: ${from}\n\n${details}\n\nReply to this email to answer them directly. GDPR requests must be answered within one month of receipt.\n\nMark it closed: ${adminLink}${sig}`,
   }),
   disputeDecision: (business: string, outcome: string, finding: string, link: string) => ({
     subject: `Outcome of your review dispute (${business})`,

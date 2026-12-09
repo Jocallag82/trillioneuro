@@ -32,6 +32,8 @@ export const env = {
   emailFrom: opt('EMAIL_FROM') ?? 'RateMe.ie <hello@rateme.ie>',
   cronSecret: opt('CRON_SECRET'),
   supportEmail: opt('SUPPORT_EMAIL') ?? 'support@rateme.ie',
+  /** Where privacy/legal request alerts go (a monitored inbox). Defaults to SUPPORT_EMAIL. */
+  alertEmail: opt('ADMIN_ALERT_EMAIL') ?? opt('SUPPORT_EMAIL') ?? 'support@rateme.ie',
 };
 
 export const isProduction = () => env.appEnv === 'production';
