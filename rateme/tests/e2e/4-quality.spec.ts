@@ -16,6 +16,8 @@ test('no serious accessibility violations on public pages', async ({ page }) => 
 });
 
 test('no browser console errors on public pages', async ({ page }) => {
+  // Vercel's edge serves /_vercel/insights/script.js (Web Analytics); `next start` doesn't, so stand in for it.
+  await page.route('**/_vercel/insights/**', (r) => r.fulfill({ contentType: 'application/javascript', body: '' }));
   const errors: string[] = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(`${page.url()}: ${m.text()}`); });
   page.on('pageerror', (e) => errors.push(`${page.url()}: ${e.message}`));
