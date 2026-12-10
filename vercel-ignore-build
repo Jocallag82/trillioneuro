@@ -7,8 +7,8 @@
 # A deploy is skipped when the commit says [skip deploy], or when nothing that
 # ships changed: docs, CI, build/test scripts and database SQL. Two Vercel
 # projects (trillioneuro, rateme-ie) build from this repo, so each skipped
-# commit saves two builds. rateme/ is its own project (rateme/vercel-ignore-build):
-# a commit that only touches rateme/ does not rebuild this one.
+# commit saves two builds. rateme/ and planwatch/ are their own projects (each has its own vercel-ignore-build):
+# a commit that only touches rateme/ or planwatch/ does not rebuild this one.
 set -u
 BRANCH="${1:-main}"
 if [ "${VERCEL_GIT_COMMIT_REF:-}" != "$BRANCH" ]; then
@@ -23,7 +23,7 @@ fi
 
 PREV="${VERCEL_GIT_PREVIOUS_SHA:-}"
 if [ -n "$PREV" ] && git cat-file -e "$PREV^{commit}" 2>/dev/null; then
-  SHIPPED=$(git diff --name-only "$PREV" HEAD | grep -vE '^(\.github/|scripts/|docs/|supabase/|rateme/|vercel-ignore-build$|.*\.md$|.*\.sql$)' || true)
+  SHIPPED=$(git diff --name-only "$PREV" HEAD | grep -vE '^(\.github/|scripts/|docs/|supabase/|rateme/|planwatch/|vercel-ignore-build$|.*\.md$|.*\.sql$)' || true)
   if [ -z "$SHIPPED" ]; then
     echo "Skipping: no runtime files changed since $PREV."
     exit 0

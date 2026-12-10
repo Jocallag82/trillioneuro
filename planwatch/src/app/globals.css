@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0e1b26;
+  --color-ink-2: #2c3b48;
+  --color-muted: #586673;
+  --color-paper: #f6f7f4;
+  --color-paper-2: #eceee8;
+  --color-line: #dde1da;
+  --color-surface: #ffffff;
+  --color-navy: #12355b;
+  --color-navy-2: #0b2440;
+  --color-navy-soft: #e6edf5;
+  --color-notice: #ffd21f;
+  --color-notice-soft: #fff6cc;
+  --color-danger: #b3261e;
+  --color-danger-soft: #fbe9e7;
+  --color-ok: #1f6b3a;
+  --color-ok-soft: #e5f2e8;
+  --font-display: var(--font-figtree), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius-card: 1rem;
+}
+
+:root { color-scheme: light; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); }
+h1, h2, h3, .display { font-family: var(--font-display); letter-spacing: -0.02em; text-wrap: balance; }
+h1 { font-weight: 800; }
+h2 { font-weight: 750; }
+a { text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--color-notice); outline-offset: 2px; border-radius: 6px; }
+
+.container-x { width: 100%; max-width: 74rem; margin-inline: auto; padding-inline: 1rem; }
+@media (min-width: 640px) { .container-x { padding-inline: 1.5rem; } }
+.card { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-card); }
+.eyebrow { font-size: .78rem; font-weight: 750; text-transform: uppercase; letter-spacing: .12em; color: var(--color-navy); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: .7rem; font-weight: 700;
+  padding: .7rem 1.2rem; line-height: 1.2; transition: background-color .15s, color .15s, border-color .15s; cursor: pointer; text-decoration: none; border: 1px solid transparent; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+.btn-primary { background: var(--color-navy); color: #fff; }
+.btn-primary:hover { background: var(--color-navy-2); }
+.btn-notice { background: var(--color-notice); color: var(--color-ink); }
+.btn-notice:hover { background: #f2c200; }
+.btn-ghost { background: #fff; color: var(--color-ink); border-color: var(--color-line); }
+.btn-ghost:hover { background: var(--color-paper-2); }
+.btn-danger { background: var(--color-danger); color: #fff; }
+.btn-sm { padding: .42rem .8rem; font-size: .875rem; }
+
+.field { display: block; }
+.field > span.label { display: block; font-weight: 650; font-size: .92rem; margin-bottom: .35rem; }
+.field .hint { display: block; color: var(--color-muted); font-size: .84rem; margin-top: .3rem; }
+.input, .select, .textarea { width: 100%; background: #fff; border: 1.5px solid var(--color-line); border-radius: .65rem; padding: .62rem .8rem;
+  font-size: 1rem; color: var(--color-ink); }
+.input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--color-navy); box-shadow: 0 0 0 3px var(--color-navy-soft); }
+.textarea { min-height: 7rem; resize: vertical; }
+
+.badge { display: inline-flex; align-items: center; gap: .3rem; border-radius: 999px; padding: .16rem .55rem; font-size: .76rem; font-weight: 650; white-space: nowrap; }
+.badge-navy { background: var(--color-navy-soft); color: var(--color-navy-2); }
+.badge-notice { background: var(--color-notice-soft); color: #5c4800; }
+.badge-muted { background: var(--color-paper-2); color: var(--color-ink-2); }
+.badge-danger { background: var(--color-danger-soft); color: var(--color-danger); }
+.badge-ok { background: var(--color-ok-soft); color: var(--color-ok); }
+
+.notice { border-radius: .75rem; padding: .8rem 1rem; font-size: .95rem; }
+.notice-info { background: var(--color-navy-soft); color: var(--color-navy-2); }
+.notice-warn { background: var(--color-notice-soft); color: #5c4800; }
+.notice-error { background: var(--color-danger-soft); color: var(--color-danger); }
+.notice-ok { background: var(--color-ok-soft); color: var(--color-ok); }
+
+.prose-pw { line-height: 1.7; color: var(--color-ink-2); max-width: 46rem; }
+.prose-pw h2 { font-size: 1.45rem; margin: 2rem 0 .7rem; color: var(--color-ink); }
+.prose-pw h3 { font-size: 1.12rem; margin: 1.4rem 0 .5rem; color: var(--color-ink); }
+.prose-pw p, .prose-pw ul, .prose-pw ol { margin: .7rem 0; }
+.prose-pw ul { list-style: disc; padding-left: 1.25rem; }
+.prose-pw ol { list-style: decimal; padding-left: 1.25rem; }
+.prose-pw a { color: var(--color-navy); text-decoration: underline; }
+.prose-pw table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.prose-pw th, .prose-pw td { border-bottom: 1px solid var(--color-line); padding: .45rem .5rem; text-align: left; vertical-align: top; }
+
+.table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.table th { text-align: left; font-weight: 650; color: var(--color-muted); border-bottom: 1px solid var(--color-line); padding: .5rem; }
+.table td { border-bottom: 1px solid var(--color-line); padding: .5rem; vertical-align: top; }
+
+/* Site-notice motif: the yellow notice board every Irish planning application must display. */
+.site-notice { background: var(--color-notice); color: var(--color-ink); border: 3px solid var(--color-ink); border-radius: .4rem; box-shadow: 6px 6px 0 var(--color-ink); }
+.hero-grid { background-image: linear-gradient(var(--color-line) 1px, transparent 1px), linear-gradient(90deg, var(--color-line) 1px, transparent 1px); background-size: 28px 28px; }
+.skip-link { position: absolute; left: -999px; top: .5rem; z-index: 50; background: #fff; padding: .5rem .75rem; border-radius: .5rem; }
+.skip-link:focus { left: .5rem; }
+.sr-only-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }

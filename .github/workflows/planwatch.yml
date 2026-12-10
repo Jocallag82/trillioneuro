@@ -1,0 +1,60 @@
+# Planwatch.ie quality gate: type-check, lint, unit + database integration tests, production
+# build, client-bundle secret scan and Playwright end-to-end tests against a throwaway Postgres.
+# Runs only when planwatch/ changes. Public repo, so GitHub-hosted minutes are free.
+name: Planwatch CI
+
+on:
+  push:
+    branches: [main]
+    paths: ['planwatch/**', '.github/workflows/planwatch.yml']
+  pull_request:
+    paths: ['planwatch/**', '.github/workflows/planwatch.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: planwatch-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: planwatch
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: planwatch
+          POSTGRES_PASSWORD: planwatch
+          POSTGRES_DB: planwatch_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U planwatch" --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      # Build-time database: an empty, migrated schema (pages fall back gracefully).
+      DATABASE_URL: postgres://planwatch:planwatch@localhost:5432/planwatch_e2e
+      APP_URL: http://localhost:3400
+      APP_ENV: test
+      APP_SECRET: ci-only-secret-not-used-anywhere-else
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: planwatch/package-lock.json
+      - run: npm ci
+      - run: psql postgres://planwatch:planwatch@localhost:5432/planwatch_test -c "create database planwatch_e2e"
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test:unit
+      - run: node scripts/migrate.mjs
+      - run: npm run build
+      - run: npm run check:secrets
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --trace off
