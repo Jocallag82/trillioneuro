@@ -24,6 +24,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* Lets the homepage hide animated sections until they scroll in. Self-cancels if the scripts never start, so content can't stay hidden. */}
         <script dangerouslySetInnerHTML={{ __html: "var d=document.documentElement;d.classList.add('js');setTimeout(function(){if(!d.classList.contains('wow'))d.classList.remove('js')},5000)" }} />
+        {/* Vercel Web Analytics: cookie-free page-view counts. Same-origin, so the CSP's 'self' covers it. */}
+        <script defer src="/_vercel/insights/script.js" />
       </head>
       <body className="min-h-screen antialiased">
         <a href="#main" className="skip-link">Skip to content</a>

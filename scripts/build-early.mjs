@@ -46,6 +46,7 @@ function page({ path, title, desc, body, robots = 'index, follow', jsonld = [], 
 <link rel="stylesheet" href="/home.css">
 <link rel="stylesheet" href="/early/early.css">
 ${ld}
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body class="ey">
 <a class="skip" href="#main">Skip to content</a>

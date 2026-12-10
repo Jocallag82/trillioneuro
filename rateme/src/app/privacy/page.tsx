@@ -30,7 +30,7 @@ export default function Privacy() {
       <p>Listings contain business information. Sole traders’ listings may include their name. We don’t publish home addresses unless the business chooses to; you can ask us to correct or remove inaccurate details via the listing’s “report incorrect information” link.</p>
       <h2>Processors we use</h2>
       <ul>
-        <li>Vercel Inc. — hosting.</li>
+        <li>Vercel Inc. — hosting, and cookie-free page analytics (Vercel Web Analytics) that count visits by page, referrer, country and device type, with no personal identifiers.</li>
         <li>Supabase Inc. — database, hosted in the EU (Ireland).</li>
         <li>Stripe Payments Europe Ltd — payment processing. Card details go directly to Stripe; we never see or store them.</li>
         <li>Our transactional email provider — sending account and review emails.</li>

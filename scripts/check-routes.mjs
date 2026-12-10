@@ -140,6 +140,7 @@ const cases = [
   ['redteddytutor.com',     '/og-image.jpg',  'serve',    '/redteddytutor/og-image.jpg'],
   ['redteddytutor.com',     '/index.html',    'redirect', '/'],
   ['redteddytutor.com',     '/sitemap.xml',   'serve',    '/redteddytutor/sitemap.xml'],
+  ['redteddytutor.com',     '/_vercel/insights/script.js', 'serve', '/_vercel/insights/script.js'],
   ['redteddytutor.com',     '/learn/',       'serve',    '/redteddytutor/learn/index.html'],
   ['redteddytutor.com',     '/learn',        'serve',    '/redteddytutor/learn/index.html'],
   ['redteddytutor.com',     '/learn/parent', 'serve',    '/redteddytutor/learn/parent.html'],

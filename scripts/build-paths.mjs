@@ -76,6 +76,7 @@ function page({ slug, key, title, desc, ogTitle, body }) {
 <link rel="stylesheet" href="/home.css">
 <link rel="stylesheet" href="/paths.css">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body class="${key}" data-stage="${slug}">
 <a class="skip" href="#main">Skip to content</a>
