@@ -1,0 +1,55 @@
+# Nightly encrypted backup of Planwatch.ie accounts, subscriptions, alerts, tracking, privacy
+# requests and GDPR removals (applications themselves are re-downloadable from the source).
+# Needs two repository secrets: PLANWATCH_DATABASE_URL and PLANWATCH_BACKUP_KEY (a long random
+# passphrase kept somewhere safe offline: without it the backups cannot be read). The repo is
+# public, so artifacts are AES-256-GCM encrypted before upload and kept for 35 days.
+name: Planwatch nightly backup
+
+on:
+  schedule:
+    - cron: '23 3 * * *'   # 03:23 UTC daily
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: ${{ secrets.PLANWATCH_DATABASE_URL }}
+      BACKUP_KEY: ${{ secrets.PLANWATCH_BACKUP_KEY }}
+    steps:
+      - name: Check configuration
+        id: cfg
+        run: |
+          if [ -z "$DATABASE_URL" ] || [ -z "$BACKUP_KEY" ]; then
+            echo "::notice::Backups are off: add PLANWATCH_DATABASE_URL and PLANWATCH_BACKUP_KEY repository secrets."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.ready == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.cfg.outputs.ready == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: planwatch/package-lock.json
+      - name: Install
+        if: steps.cfg.outputs.ready == 'true'
+        working-directory: planwatch
+        run: npm ci --omit=dev --ignore-scripts
+      - name: Back up (encrypted)
+        if: steps.cfg.outputs.ready == 'true'
+        working-directory: planwatch
+        run: node scripts/backup.mjs "$RUNNER_TEMP/backup"
+      - uses: actions/upload-artifact@v4
+        if: steps.cfg.outputs.ready == 'true'
+        with:
+          name: planwatch-backup-${{ github.run_id }}
+          path: ${{ runner.temp }}/backup/*.pwbak
+          retention-days: 35
+          if-no-files-found: error
