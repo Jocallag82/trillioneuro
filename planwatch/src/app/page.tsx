@@ -14,7 +14,7 @@ export const metadata: Metadata = { alternates: { canonical: '/' } };
 export const revalidate = 3600;
 
 const FAQ = [
-  ['Where does the data come from?', 'From the national planning applications dataset published daily by the Department of Housing, Local Government and Heritage under a Creative Commons Attribution licence, covering the planning authorities that report to it, and from Dublin City Council’s weekly planning lists, which keep Dublin City current. Each application links to the council’s own planning file or search.'],
+  ['Where does the data come from?', 'From the national planning applications dataset published by the Department of Housing, Local Government and Heritage under a Creative Commons Attribution licence, covering the planning authorities that report to it, and from Dublin City Council’s weekly planning lists, which keep Dublin City current. Each application links to the council’s own planning file or search.'],
   ['How quickly do I hear about a new application?', 'Paid plans get a digest every morning with everything published since the day before. Free alerts are sent every Monday.'],
   ['Is it really free?', 'Yes — one alert (one area or set of filters), a weekly digest and tracking of three applications cost nothing. Upgrade when you need more.'],
   ['Do you show applicants’ names?', 'No. We never collect or publish applicant names or addresses. We show the development description and site address as published by the council.'],

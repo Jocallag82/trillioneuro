@@ -4,7 +4,7 @@ Every new planning application in Ireland, searchable, and delivered by email as
 Self-serve subscriptions (Free / Pro €19 / Business €49 a month). Runs unattended: one daily job
 downloads the national dataset and Dublin City Council's weekly lists, matches alerts, sends digests and checks its own health.
 
-- **Data:** Department of Housing national planning applications dataset (ArcGIS FeatureServer, CC BY 4.0, updated daily), plus Dublin City Council's statutory weekly planning lists (Word files on dublincity.ie, re-usable under the national PSI licence, CC BY 4.0), because Dublin City's national records stop at July 2026. Applicant names in the lists are discarded while parsing. No paid APIs.
+- **Data:** Department of Housing national planning applications dataset (ArcGIS FeatureServer, CC BY 4.0, refreshed by the Department at least weekly; synced daily), plus Dublin City Council's statutory weekly planning lists (Word files on dublincity.ie, re-usable under the national PSI licence, CC BY 4.0), because Dublin City's national records stop at July 2026. Applicant names in the lists are discarded while parsing. No paid APIs.
 - **Stack:** Next.js 16 (App Router) on Vercel, Postgres (schema `planwatch`, Supabase or Neon), Stripe Checkout + webhooks, Resend email.
 - **Docs:** [deploy](docs/DEPLOY.md) · [operations runbook](docs/OPERATIONS.md) · [launch plan](docs/LAUNCH.md) · [market research](docs/MARKET-RESEARCH.md)
 

@@ -7,7 +7,7 @@ import { applicationEvents, getApplication, nearbyApplications } from '@/lib/que
 import { CATEGORY_BY_SLUG, EVENT_LABEL, daysBetween, observationDeadline, shortTitle, type EventKind } from '@/lib/planning';
 import { appPath, councilCategoryPath, councilPath } from '@/lib/paths';
 import { fmtDate, todayIE } from '@/lib/util';
-import { councilLists, siteUrl } from '@/lib/site';
+import { SOURCE_DATASET_URL, councilLists, siteUrl } from '@/lib/site';
 import { trackApplication } from './actions';
 
 export const revalidate = 21600;
@@ -51,7 +51,7 @@ export default async function ApplicationPage({ params }: P) {
       <JsonLd data={{ '@context': 'https://schema.org', '@type': 'WebPage', name: title, url, dateModified: new Date(a.updated_at).toISOString(),
         about: { '@type': 'Place', name: a.address, address: { '@type': 'PostalAddress', streetAddress: a.address, addressCountry: 'IE', ...(a.eircode ? { postalCode: a.eircode } : {}) },
           ...(a.lat !== null ? { geo: { '@type': 'GeoCoordinates', latitude: a.lat, longitude: a.lng } } : {}) },
-        isBasedOn: 'https://data.gov.ie/dataset/planning-application-points', publisher: { '@type': 'Organization', name: 'Planwatch.ie' } }} />
+        isBasedOn: SOURCE_DATASET_URL, publisher: { '@type': 'Organization', name: 'Planwatch.ie' } }} />
       <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
         <article>
           <p className="eyebrow">{a.council_full_name} · Ref {a.app_number}</p>
