@@ -1,0 +1,131 @@
+rules:
+  - id: dangerously-set-inner-html-dynamic
+    message: dangerouslySetInnerHTML with non-literal content. Sanitise (DOMPurify / sanitize-html) or prove the source is trusted.
+    severity: WARNING
+    languages: [typescript, javascript]
+    patterns:
+      - pattern: '<$EL dangerouslySetInnerHTML={{__html: $X}} />'
+      - pattern-not: '<$EL dangerouslySetInnerHTML={{__html: "..."}} />'
+      - pattern-not: '<$EL dangerouslySetInnerHTML={{__html: JSON.stringify(...)}} />'
+      - pattern-not: '<$EL dangerouslySetInnerHTML={{__html: $S(JSON.stringify(...))}} />'
+      - pattern-not: '<$EL dangerouslySetInnerHTML={{__html: sanitize(...)}} />'
+      - pattern-not: '<$EL dangerouslySetInnerHTML={{__html: sanitizeHtml(...)}} />'
+      - pattern-not: '<$EL dangerouslySetInnerHTML={{__html: DOMPurify.sanitize(...)}} />'
+    metadata: { category: xss }
+
+  - id: postgrest-or-filter-interpolation
+    message: User input interpolated into a PostgREST .or()/.filter() string. Commas, dots and parentheses in the value change the filter. Escape or use .eq()/.ilike() per column.
+    severity: WARNING
+    languages: [typescript, javascript]
+    pattern-either:
+      - pattern: $Q.or(`...${$X}...`)
+      - pattern: $Q.filter($C, $OP, `...${$X}...`)
+    metadata: { category: injection }
+
+  - id: raw-sql-template
+    message: SQL built with a template string. Use parameters.
+    severity: ERROR
+    languages: [typescript, javascript]
+    pattern-either:
+      - pattern: $DB.query(`...${$X}...`, ...)
+      - pattern: $DB.query(`...${$X}...`)
+      - pattern: $DB.unsafe(`...${$X}...`)
+      - pattern: $DB.$queryRawUnsafe(...)
+      - pattern: $DB.$executeRawUnsafe(...)
+    metadata: { category: injection }
+
+  - id: service-role-in-client-component
+    message: Service-role key referenced in a 'use client' module. It would ship to the browser.
+    severity: ERROR
+    languages: [typescript, javascript]
+    patterns:
+      - pattern-inside: |
+          'use client';
+          ...
+      - pattern-either:
+          - pattern: process.env.SUPABASE_SERVICE_ROLE_KEY
+          - pattern: getServiceClient(...)
+    metadata: { category: secrets }
+
+  - id: next-public-secret-name
+    message: A NEXT_PUBLIC_ variable with a secret-looking name is inlined into the client bundle.
+    severity: ERROR
+    languages: [typescript, javascript]
+    patterns:
+      - pattern: process.env.$NAME
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: ^NEXT_PUBLIC_.*(SECRET|SERVICE_ROLE|PRIVATE_KEY|PASSWORD|WEBHOOK)
+    metadata: { category: secrets }
+
+  - id: open-redirect-from-query
+    message: Redirect target taken from the request. Allow-list relative paths or known hosts.
+    severity: WARNING
+    languages: [typescript, javascript]
+    pattern-either:
+      - pattern: NextResponse.redirect($REQ.nextUrl.searchParams.get(...))
+      - pattern: NextResponse.redirect(new URL($REQ.nextUrl.searchParams.get(...), ...))
+      - pattern: redirect($SP.get(...))
+      - pattern: |
+          $T = $REQ.nextUrl.searchParams.get(...);
+          ...
+          NextResponse.redirect($T);
+    metadata: { category: open-redirect }
+
+  - id: insecure-random-token
+    message: Math.random() used for a token, code or id. Use crypto.randomBytes / randomUUID / randomInt.
+    severity: WARNING
+    languages: [typescript, javascript]
+    patterns:
+      - pattern-either:
+          - pattern: $V = <... Math.random() ...>
+          - pattern: const $V = <... Math.random() ...>
+          - pattern: let $V = <... Math.random() ...>
+      - metavariable-regex:
+          metavariable: $V
+          regex: (?i).*(token|otp|code|secret|nonce|password|key|session).*
+    metadata: { category: crypto }
+
+  - id: jwt-decode-without-verify
+    message: JWT decoded without signature verification.
+    severity: ERROR
+    languages: [typescript, javascript]
+    pattern-either:
+      - pattern: jwt.decode(...)
+      - pattern: jwtDecode(...)
+    metadata: { category: auth }
+
+  - id: eval-or-function-constructor
+    message: eval / new Function executes strings as code.
+    severity: ERROR
+    languages: [typescript, javascript]
+    pattern-either:
+      - pattern: eval($X)
+      - pattern: new Function(...)
+    metadata: { category: injection }
+
+  - id: non-constant-time-secret-compare
+    message: Secret compared with === / !==. Use crypto.timingSafeEqual on equal-length buffers.
+    severity: INFO
+    languages: [typescript, javascript]
+    pattern-either:
+      - pattern: $X === process.env.CRON_SECRET
+      - pattern: $X !== process.env.CRON_SECRET
+      - pattern: $X === `Bearer ${process.env.CRON_SECRET}`
+      - pattern: $X !== `Bearer ${process.env.CRON_SECRET}`
+      - pattern: $X === process.env.ADMIN_PASSWORD
+      - pattern: $X !== process.env.ADMIN_PASSWORD
+      - pattern: $X === process.env.ADMIN_SECRET
+      - pattern: $X !== process.env.ADMIN_SECRET
+    metadata: { category: auth }
+
+  - id: secret-in-query-string
+    message: A shared secret read from the query string ends up in access logs, browser history and Referer headers. Accept it only in the Authorization header.
+    severity: WARNING
+    languages: [typescript, javascript]
+    patterns:
+      - pattern: $SP.get("$K")
+      - metavariable-regex:
+          metavariable: $K
+          regex: ^(secret|cron_secret|key|token|admin_key|api_key)$
+    metadata: { category: secrets }
