@@ -21,11 +21,11 @@ export default function Privacy() {
       </tbody></table>
       <p>We use one essential cookie to keep you signed in and one non-identifying cookie that tells our pages you are signed in. We use cookie-free, aggregate page analytics (Vercel Web Analytics). No advertising trackers.</p>
       <h2>2. Planning application data</h2>
-      <p>We republish planning application information from the Department of Housing, Local Government and Heritage’s national planning applications dataset (CC BY 4.0), which planning authorities publish under planning law. This can include the address of a development site and the development description, which may relate to an identifiable person (for example a one-off house).</p>
+      <p>We republish planning application information from the Department of Housing, Local Government and Heritage’s national planning applications dataset and from Dublin City Council’s weekly planning lists (both CC BY 4.0), which planning authorities publish under planning law. This can include the address of a development site and the development description, which may relate to an identifiable person (for example a one-off house).</p>
       <ul>
-        <li><strong>We never collect or publish applicant names or applicant addresses.</strong> If a description itself names someone, that is the text as published by the council.</li>
+        <li><strong>We never collect or publish applicant names or applicant addresses.</strong> The weekly lists name applicants; we discard those names as each list is read, before anything is stored. If a description itself names someone, that is the text as published by the council.</li>
         <li><strong>Purpose and lawful basis:</strong> legitimate interests (GDPR Art. 6(1)(f)) — helping the public, neighbours and businesses find and respond to planning applications, which are published by law to enable public participation. Our balancing test is available on request.</li>
-        <li><strong>Source:</strong> the national dataset and the council planning files it links to.</li>
+        <li><strong>Source:</strong> the national dataset, Dublin City Council’s weekly planning lists, and the council planning files they refer to.</li>
         <li><strong>Your right to object:</strong> if an application concerns you, you can ask us to remove or de-index its page: <Link href="/contact">use the contact form</Link>. We act on reasonable requests promptly and in any case within one month.</li>
       </ul>
       <h2>3. Processors</h2>

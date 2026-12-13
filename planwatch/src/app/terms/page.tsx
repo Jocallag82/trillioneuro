@@ -21,7 +21,7 @@ export default function Terms() {
       <h2>Law</h2>
       <p>Irish law applies and the Irish courts have jurisdiction. Contact: <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>.</p>
       <h2>Data attribution</h2>
-      <p>Contains planning application data from the Department of Housing, Local Government and Heritage, licensed under the Creative Commons Attribution 4.0 licence.</p>
+      <p>Contains Irish Public Sector Data: planning application data from the Department of Housing, Local Government and Heritage and from Dublin City Council’s weekly planning lists, licensed under the Creative Commons Attribution 4.0 licence.</p>
     </Prose>
   );
 }

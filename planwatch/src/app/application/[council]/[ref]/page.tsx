@@ -7,7 +7,7 @@ import { applicationEvents, getApplication, nearbyApplications } from '@/lib/que
 import { CATEGORY_BY_SLUG, EVENT_LABEL, daysBetween, observationDeadline, shortTitle, type EventKind } from '@/lib/planning';
 import { appPath, councilCategoryPath, councilPath } from '@/lib/paths';
 import { fmtDate, todayIE } from '@/lib/util';
-import { siteUrl } from '@/lib/site';
+import { councilLists, siteUrl } from '@/lib/site';
 import { trackApplication } from './actions';
 
 export const revalidate = 21600;
@@ -42,6 +42,7 @@ export default async function ApplicationPage({ params }: P) {
   const deadline = observationDeadline(a.received_date);
   const today = todayIE();
   const open = !a.decision && !a.withdrawn_date && deadline && deadline >= today;
+  const lists = councilLists(council);
   const title = shortTitle(a.description, 110);
   const url = `${siteUrl()}${appPath(council, a.app_number)}`;
   return (
@@ -108,7 +109,8 @@ export default async function ApplicationPage({ params }: P) {
               </>
             ) : <p className="mt-1 text-sm text-muted">No received date published.</p>}
           </div>
-          {a.link && <a href={a.link} rel="nofollow noopener" target="_blank" className="btn btn-primary w-full">View the council’s planning file ↗</a>}
+          {a.link ? <a href={a.link} rel="nofollow noopener" target="_blank" className="btn btn-primary w-full">View the council’s planning file ↗</a>
+            : lists && <a href={lists.searchUrl} rel="nofollow noopener" target="_blank" className="btn btn-primary w-full">Search {a.council_name}’s planning files ↗</a>}
           <form action={trackApplication} className="card p-5">
             <input type="hidden" name="application_id" value={a.id} />
             <input type="hidden" name="back" value={appPath(council, a.app_number)} />
@@ -116,7 +118,7 @@ export default async function ApplicationPage({ params }: P) {
             <p className="mt-1 text-sm text-ink-2">Get an email when there is a decision, further-information request or appeal.</p>
             <button className="btn btn-notice mt-3 w-full" type="submit">Track it — free</button>
           </form>
-          <p className="text-xs text-muted">Data from the national planning applications dataset (CC BY 4.0), first seen {fmtDate(a.first_seen_at)}, last updated {fmtDate(a.updated_at)}. Something wrong, or want this page removed? <Link className="underline" rel="nofollow" prefetch={false} href={`/contact?ref=${encodeURIComponent(`${a.council_name} ${a.app_number}`)}`}>Tell us</Link>.</p>
+          <p className="text-xs text-muted">Data from the national planning applications dataset{lists ? ` and ${lists.name}` : ''} (CC BY 4.0), first seen {fmtDate(a.first_seen_at)}, last updated {fmtDate(a.updated_at)}. Something wrong, or want this page removed? <Link className="underline" rel="nofollow" prefetch={false} href={`/contact?ref=${encodeURIComponent(`${a.council_name} ${a.app_number}`)}`}>Tell us</Link>.</p>
         </aside>
       </div>
       <CtaBox title={`Alerts for ${a.council_name}`}>Get new applications like this one by email.</CtaBox>

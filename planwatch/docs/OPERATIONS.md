@@ -6,10 +6,10 @@ Normal operation needs no one. You act only when an email from `[Planwatch ops]`
 
 | When | What | Where to see it |
 |---|---|---|
-| Daily 05:40 UTC (Vercel Cron) | `ingest` → `match` → `digest` → `tracking` → `maintenance` → `freshness` | `/admin?tab=jobs` (each stage recorded in `planwatch.job_runs`) |
+| Daily 05:40 UTC (Vercel Cron) | `ingest` → `council-feeds` → `match` → `digest` → `tracking` → `maintenance` → `freshness` | `/admin?tab=jobs` (each stage recorded in `planwatch.job_runs`) |
 | Mondays (Irish time) | Weekly digests (Free plan and weekly alerts) | `/admin?tab=email` |
 | Daily 03:23 UTC (GitHub Actions) | Encrypted backup, kept 35 days | repo → Actions → *Planwatch nightly backup* |
-| Every change to `planwatch/` | CI: type-check, lint, 55 unit/integration tests, build, secret scan, 24 browser tests | repo → Actions → *Planwatch CI* |
+| Every change to `planwatch/` | CI: type-check, lint, 68 unit/integration tests, build, secret scan, 25 browser tests | repo → Actions → *Planwatch CI* |
 
 Self-healing built in: ingest is idempotent and resumes from its offset; failed emails retry up to 3 times from the outbox; Stripe webhooks are idempotent (Stripe redelivers for 3 days); a failed digest/tracking run is picked up by the next day's run (nothing is marked sent until it is in the outbox).
 
@@ -19,6 +19,8 @@ Self-healing built in: ingest is idempotent and resumes from its offset; failed 
 |---|---|---|
 | `job ingest failed` | Source down or changed format | Open the dataset URL in `/admin?tab=data`. If the source is down, wait: the next run catches up (window is 180 days). If fields changed, update `SOURCE_FIELDS`/`normaliseFeature` in `src/lib/planning.ts` and add a fixture test. |
 | `source data looks stale` | No new applications in 4 days | Check the [dataset page](https://data.gov.ie/dataset/planning-application-points). Department delays happen around holidays. Nothing to fix in the app. |
+| `job council-feeds failed` | Dublin City's weekly lists page or a list could not be fetched or read. "no records found … layout changed?" means three or more lists parsed empty | Open the [weekly lists page](https://www.dublincity.ie/planning-and-land-use/find-planning-application/weeks-planning-applications-and-decisions). If it is down, wait: lists not yet processed are picked up on the next run. If the Word layout changed, save one list locally (never commit it: it names applicants), reproduce with a synthetic copy in `tests/fixtures/dcc-list.mjs`, fix `src/lib/dcc-weekly.ts`. |
+| `Dublin City weekly lists look stale` | The newest list processed ended more than 16 days ago | Check the page above for new lists or a new URL; set `DCC_LISTS_URL` if it moved. A `partial` council-feeds run means some list entries could not be read: see `detail` in `/admin?tab=jobs`. To pause the feed, set `COUNCIL_FEEDS=none` (Dublin City then reverts to the national dataset). |
 | `job digest failed` / `job match failed` | Code or database error | Vercel → project → Logs (filter `job.`). Fix, push once; the next run sends everything still pending. |
 | Privacy/removal request | Someone used `/contact` | See *GDPR* below. Reply within one month. |
 

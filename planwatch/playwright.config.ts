@@ -33,6 +33,7 @@ export default defineConfig({
         DATABASE_URL: E2E_DB, APP_URL: `http://localhost:${PORT}`, APP_ENV: 'test', APP_SECRET: 'e2e-secret-value-0001',
         STRIPE_SECRET_KEY: 'sk_test_e2e_dummy_key', STRIPE_WEBHOOK_SECRET: 'whsec_e2e_test_secret', CRON_SECRET: 'e2e-cron',
         PLANNING_SOURCE_URL: 'http://localhost:3401/FeatureServer/0', ADMIN_ALERT_EMAIL: 'ops@example.com', RESEND_API_KEY: '',
+        DCC_LISTS_URL: 'http://localhost:3401/dcc/weekly',
       },
     },
   ],

@@ -36,6 +36,10 @@ export const env = {
   alertEmail: opt('ADMIN_ALERT_EMAIL') ?? opt('SUPPORT_EMAIL') ?? 'hello@planwatch.ie',
   /** National dataset endpoint (ArcGIS FeatureServer layer). Overridable for tests. */
   sourceUrl: opt('PLANNING_SOURCE_URL') ?? 'https://services.arcgis.com/NzlPQPKn5QF9v2US/arcgis/rest/services/IrishPlanningApplications/FeatureServer/0',
+  /** Council feeds that supplement the national dataset: "dublin-city" (default) or "none". */
+  councilFeeds: new Set((opt('COUNCIL_FEEDS') ?? 'dublin-city').split(',').map((s) => s.trim()).filter((s) => s && s !== 'none')),
+  /** Dublin City Council's weekly-lists page. Overridable for tests. */
+  dccListsUrl: opt('DCC_LISTS_URL'),
 };
 
 export const isProduction = () => env.appEnv === 'production';
