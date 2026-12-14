@@ -1,0 +1,42 @@
+# Pull request evidence. Managed by portfolio-intel/maintenance (kit 1.0.0):
+# reinstall with the kit's install.mjs instead of editing here.
+#
+# Pull requests never deploy, so this is where every PR, Dependabot's included,
+# gets its type check, lint on changed files, tests and production build, with
+# one evidence comment kept up to date. Build-time variables come from the
+# MAINT_BUILD_ENV secret (set it as both an Actions and a Dependabot secret;
+# public keys only, never service-role keys).
+name: maint-verify
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: maint-verify-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  evidence:
+    if: github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      MAINT_SHELL: ''
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Type check, lint, tests and production build
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MAINT_BUILD_ENV: ${{ secrets.MAINT_BUILD_ENV }}
+        run: node .github/maint/pr-evidence.mjs

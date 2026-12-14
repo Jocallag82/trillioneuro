@@ -1,0 +1,145 @@
+# Maintenance fix. Managed by portfolio-intel/maintenance (kit 1.0.0):
+# reinstall with the kit's install.mjs instead of editing here.
+#
+# Started by maint-triage (dispatch) or by a maintainer adding the label
+# `maint:approved` to a maintenance issue. Three jobs, each with only the
+# access it needs:
+#
+#   gate     decides whether the policy and caps allow a fix (read + label)
+#   propose  makes the change: a tool (npm audit fix, eslint --fix) or Claude
+#            Code. No GitHub write token, no build secrets; only the Claude
+#            step sees ANTHROPIC_API_KEY.
+#   verify   applies the change to a fresh checkout, runs the change guard,
+#            type check, lint, tests and production build, pushes a branch
+#            and opens a pull request with the evidence. Never merges.
+name: maint-fix
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: What to do
+        type: choice
+        options: [issue, audit, lint, docs, tests]
+        default: issue
+      issue:
+        description: Maintenance issue number (needed for task "issue")
+        type: string
+        default: ''
+  issues:
+    types: [labeled]
+
+permissions: {}
+
+concurrency:
+  group: maint-fix-${{ github.event.issue.number || inputs.issue || inputs.task }}
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'maint:approved'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+      actions: read
+    outputs:
+      proceed: ${{ steps.gate.outputs.proceed }}
+      task: ${{ steps.gate.outputs.task }}
+      issue: ${{ steps.gate.outputs.issue }}
+      uses_ai: ${{ steps.gate.outputs.uses_ai }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - id: gate
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node .github/maint/gate.mjs
+      - if: steps.gate.outputs.proceed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: maint-task
+          path: .maint/task.json
+          include-hidden-files: true
+          retention-days: 14
+
+  propose:
+    needs: gate
+    if: needs.gate.outputs.proceed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: maint-task
+          path: .maint
+      - name: Install dependencies
+        run: node .github/maint/apps.mjs install
+      - name: Install Claude Code
+        if: needs.gate.outputs.uses_ai == 'true'
+        run: npm install -g --no-audit --no-fund "@anthropic-ai/claude-code@$(node .github/maint/apps.mjs claude-version)"
+      - name: Propose a change
+        env:
+          ANTHROPIC_API_KEY: ${{ needs.gate.outputs.uses_ai == 'true' && secrets.ANTHROPIC_API_KEY || '' }}
+        run: node .github/maint/propose.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: maint-proposal
+          path: .maint/
+          include-hidden-files: true
+          retention-days: 14
+
+  verify:
+    needs: [gate, propose]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    env:
+      MAINT_SHELL: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: maint-proposal
+          path: .maint
+      - name: Check, build and open the pull request
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MAINT_BUILD_ENV: ${{ secrets.MAINT_BUILD_ENV }}
+        run: node .github/maint/verify.mjs
+
+  cleanup:
+    needs: [gate, propose, verify]
+    if: always() && needs.gate.outputs.issue != '' && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE: ${{ needs.gate.outputs.issue }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/$ISSUE/labels/maint:in-progress" >/dev/null 2>&1 || true
+          gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE/comments" -f body="The maintenance run failed before opening a pull request: $RUN_URL" >/dev/null

@@ -1,0 +1,7 @@
+{
+ "note": "Accepted route flags. Review every addition.",
+ "flags": [
+  "planwatch/src/app/api/cron/daily/route.ts :: cron-without-cron-auth",
+  "rateme/src/app/api/cron/maintenance/route.ts :: cron-without-cron-auth"
+ ]
+}
