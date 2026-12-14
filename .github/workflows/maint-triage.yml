@@ -1,0 +1,57 @@
+# Maintenance triage. Managed by portfolio-intel/maintenance (kit 1.0.0):
+# reinstall with the kit's install.mjs instead of editing here.
+#
+# Daily: checks this repository (CI status, npm audit, Next.js and Node.js
+# drift; type check and lint on Mondays), pulls this repository's site
+# findings from Portfolio Intelligence, keeps one issue per finding and starts
+# fixes the policy allows, within the caps in .maintenance.json.
+name: maint-triage
+
+on:
+  schedule:
+    - cron: '43 5 * * *'
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Also run the type check and full lint
+        type: boolean
+        default: false
+      dry_run:
+        description: Report only; change no issues
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+  actions: write
+  pull-requests: read
+
+concurrency:
+  group: maint-triage
+  cancel-in-progress: false
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      MAINT_SHELL: ''
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: node .github/maint/apps.mjs install
+
+      - name: Triage
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MAINT_API_URL: ${{ vars.MAINT_API_URL }}
+          MAINT_API_TOKEN: ${{ secrets.MAINT_API_TOKEN }}
+        run: node .github/maint/triage.mjs ${{ inputs.full && '--full' || '' }} ${{ inputs.dry_run && '--dry-run' || '' }}

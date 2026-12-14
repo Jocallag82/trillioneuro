@@ -1,0 +1,14 @@
+{
+  "$comment": "Maintenance system settings. See portfolio-intel/MAINTENANCE.md. Two apps; checks run only for the app a change touches.",
+  "nodeVersion": "22",
+  "runners": { "heavy": "ubuntu-latest", "ai": "ubuntu-latest" },
+  "apps": [
+    { "path": "rateme", "install": "npm ci --no-audit --no-fund", "typecheck": "npm run typecheck", "lint": "npx eslint", "test": "npm run test:unit", "build": "npm run build", "audit": true },
+    { "path": "planwatch", "install": "npm ci --no-audit --no-fund", "typecheck": "npm run typecheck", "lint": "npx eslint", "test": "npm run test:unit", "build": "npm run build", "audit": true }
+  ],
+  "issues": { "minSeverity": "medium", "maxNewPerRun": 8 },
+  "ai": { "enabled": true, "maxOpenPrs": 3, "maxRunsPerWeek": 8, "maxBudgetUsd": 4, "tasks": { "docs": false, "tests": false } },
+  "lintFix": { "enabled": true, "maxFiles": 40 },
+  "probes": [],
+  "databases": ["trillioneuro"]
+}
