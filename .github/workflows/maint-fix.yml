@@ -62,7 +62,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node .github/maint/gate.mjs
       - if: steps.gate.outputs.proceed == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: maint-task
           path: .maint/task.json
@@ -96,7 +96,7 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ needs.gate.outputs.uses_ai == 'true' && secrets.ANTHROPIC_API_KEY || '' }}
         run: node .github/maint/propose.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: maint-proposal
           path: .maint/

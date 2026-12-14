@@ -46,7 +46,7 @@ jobs:
         if: steps.cfg.outputs.ready == 'true'
         working-directory: planwatch
         run: node scripts/backup.mjs "$RUNNER_TEMP/backup"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: steps.cfg.outputs.ready == 'true'
         with:
           name: planwatch-backup-${{ github.run_id }}
