@@ -7,7 +7,7 @@ import { categoryCounts, councilStats, getCouncil, latestApplications } from '@/
 import { CATEGORY_BY_SLUG } from '@/lib/planning';
 import { councilCategoryPath, councilPath } from '@/lib/paths';
 import { fmtDate, fmtNum, staleSince } from '@/lib/util';
-import { siteUrl } from '@/lib/site';
+import { SOURCE_DATASET_URL, siteUrl } from '@/lib/site';
 
 export const revalidate = 3600;
 export async function generateStaticParams() { return []; }
@@ -35,7 +35,7 @@ export default async function CouncilPage({ params }: P) {
     <div className="container-x py-10">
       <Breadcrumbs items={[{ href: '/', label: 'Home' }, { href: '/planning-applications', label: 'Planning applications' }, { label: c.short_name }]} />
       <JsonLd data={{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: `${c.short_name} planning applications`, url: `${siteUrl()}${councilPath(c.slug)}`,
-        about: { '@type': 'GovernmentOrganization', name: c.name }, isBasedOn: 'https://data.gov.ie/dataset/planning-application-points' }} />
+        about: { '@type': 'GovernmentOrganization', name: c.name }, isBasedOn: SOURCE_DATASET_URL }} />
       <PageHeader eyebrow={c.name} title={`${c.short_name} planning applications`}>
         The latest planning applications lodged with {c.name}, checked against the national dataset every morning. {c.latest_received ? `Most recent application received ${fmtDate(c.latest_received)}.` : 'This council is not currently reporting to the national dataset.'}
       </PageHeader>

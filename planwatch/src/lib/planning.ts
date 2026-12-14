@@ -184,9 +184,11 @@ export function sentenceCase(s: string | null): string | null {
 export function normaliseType(raw: unknown): string | null {
   const t = (nullable(raw, 150) || '').toLowerCase();
   if (!t) return null;
-  if (t.includes('retention') && t.includes('permission') && t !== 'permission for retention') return 'Permission and retention';
+  // "Permission and retention" is two things; "Retention permission" / "Permission for retention" / "Retention (STL)" is one.
+  if (/permission\s*(and|&|\+)\s*retention|retention\s*(and|&|\+)\s*permission/.test(t)) return 'Permission and retention';
   if (t.includes('retention')) return 'Retention';
   if (t.startsWith('outline')) return 'Outline permission';
+  if (/^large[- ]?(scale )?residential development/.test(t)) return 'Large-scale residential development';
   if (t.includes('extension of duration')) return 'Extension of duration';
   if (/part (viii|vlll|8)\b/.test(t)) return 'Part 8 (council development)';
   if (t.startsWith('section 5')) return 'Section 5 declaration';
@@ -329,9 +331,20 @@ export function normaliseFeature(f: SourceFeature): NormalisedApp | null {
     appeal_decision_date: toDate(a.AppealDecisionDate),
     link: safeLink(a.LinkAppDetails),
   };
-  const { council: c, ...rest } = row;
-  const content_hash = crypto.createHash('sha256').update(JSON.stringify({ c: c.name, ...rest })).digest('hex').slice(0, 32);
-  return { ...row, content_hash };
+  return { ...row, content_hash: contentHash(row) };
+}
+
+// Fixed key order, so the fingerprint doesn't depend on how a row object was built.
+const HASH_KEYS = ['app_number', 'slug', 'description', 'address', 'eircode', 'lat', 'lng', 'status', 'app_type', 'decision', 'land_use',
+  'categories', 'site_area', 'floor_area', 'residential_units', 'one_off_house', 'received_date', 'decision_due_date', 'decision_date',
+  'grant_date', 'expiry_date', 'withdrawn_date', 'fi_request_date', 'fi_received_date', 'appeal_ref', 'appeal_status', 'appeal_decision',
+  'appeal_decision_date', 'link'] as const;
+
+/** Fingerprint of everything stored about an application; a row is only rewritten when it changes. */
+export function contentHash(row: Omit<NormalisedApp, 'content_hash'> & { content_hash?: string }): string {
+  const o: Record<string, unknown> = { c: row.council.name };
+  for (const k of HASH_KEYS) o[k] = row[k];
+  return crypto.createHash('sha256').update(JSON.stringify(o)).digest('hex').slice(0, 32);
 }
 
 // ───────────────────────── Change detection ─────────────────────────
@@ -361,7 +374,7 @@ export const EVENT_LABEL: Record<EventKind, string> = {
 };
 
 // Observation deadline helpers live in a client-safe module (no node:crypto) and are re-exported here.
-export { observationDeadline, isChristmasPeriod, daysBetween } from './planning-dates';
+export { observationDeadline, submissionDeadline, maybeTwoWeekPeriod, isChristmasPeriod, daysBetween } from './planning-dates';
 
 // ───────────────────────── Geo ─────────────────────────
 export function distanceKm(lat1: number, lng1: number, lat2: number, lng2: number): number {

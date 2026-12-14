@@ -2,9 +2,9 @@
 
 Every new planning application in Ireland, searchable, and delivered by email as filtered alerts.
 Self-serve subscriptions (Free / Pro €19 / Business €49 a month). Runs unattended: one daily job
-downloads the national dataset, matches alerts, sends digests and checks its own health.
+downloads the national dataset and Dublin City Council's weekly lists, matches alerts, sends digests and checks its own health.
 
-- **Data:** Department of Housing national planning applications dataset (ArcGIS FeatureServer, CC BY 4.0, updated daily). No scraping, no paid APIs.
+- **Data:** Department of Housing national planning applications dataset (ArcGIS FeatureServer, CC BY 4.0, refreshed by the Department at least weekly; synced daily), plus Dublin City Council's statutory weekly planning lists (Word files on dublincity.ie, re-usable under the national PSI licence, CC BY 4.0), because Dublin City's national records stop at July 2026. Applicant names in the lists are discarded while parsing. No paid APIs.
 - **Stack:** Next.js 16 (App Router) on Vercel, Postgres (schema `planwatch`, Supabase or Neon), Stripe Checkout + webhooks, Resend email.
 - **Docs:** [deploy](docs/DEPLOY.md) · [operations runbook](docs/OPERATIONS.md) · [launch plan](docs/LAUNCH.md) · [market research](docs/MARKET-RESEARCH.md)
 
@@ -12,8 +12,9 @@ downloads the national dataset, matches alerts, sends digests and checks its own
 
 | Area | Where |
 |---|---|
-| Daily pipeline: ingest → match → digests → tracking emails → housekeeping → freshness check | `src/lib/jobs.ts`, `/api/cron/daily` (Vercel Cron 05:40 UTC) |
+| Daily pipeline: ingest → council feeds → match → digests → tracking emails → housekeeping → freshness check | `src/lib/jobs.ts`, `/api/cron/daily` (Vercel Cron 05:40 UTC) |
 | Ingest (incremental window, idempotent, resumable, change events) | `src/lib/ingest.ts` |
+| Dublin City weekly lists: reads new lists once (`planwatch.source_documents`), enriches national rows without overwriting them, status only moves forward | `src/lib/dcc-weekly.ts`, `src/lib/docx.ts` |
 | Classification (16 development types), deadline estimate, alert matching | `src/lib/planning.ts`, `src/lib/planning-dates.ts` |
 | Alerts (councils, types, keywords, exclusions, units, floor area, radius), digests, tracking | `src/lib/alerts.ts`, `src/lib/digest.ts` |
 | Accounts (scrypt, hashed session tokens, email verification, reset, rate limits) | `src/lib/auth*.ts`, `src/lib/security.ts` |

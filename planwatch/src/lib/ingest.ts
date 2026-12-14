@@ -19,6 +19,8 @@ export type IngestOptions = {
   /** Stop starting new pages after this many ms (serverless time budget). */
   timeBudgetMs?: number;
   now?: Date;
+  /** Councils kept current by their own feed: national rows for them are inserted if missing, never updated. */
+  insertOnlyCouncils?: Set<string>;
 };
 
 export type IngestResult = {
@@ -68,7 +70,7 @@ export function arcgisFetcher(baseUrl: string, fetchImpl: typeof fetch = fetch):
   };
 }
 
-async function councilIds(sql: Sql, defs: CouncilDef[]): Promise<Map<string, number>> {
+export async function councilIds(sql: Sql, defs: CouncilDef[]): Promise<Map<string, number>> {
   if (!defs.length) return new Map();
   const uniq = Array.from(new Map(defs.map((d) => [d.name, d])).values());
   const rows = await sql<{ id: number; name: string }[]>`
@@ -87,7 +89,7 @@ type Existing = {
   fi_request_date: string | null; appeal_ref: string | null; appeal_status: string | null; appeal_decision: string | null; withdrawn_date: string | null;
 };
 
-const COLS = ['council_id', 'app_number', 'description', 'address', 'eircode', 'lat', 'lng', 'status', 'app_type', 'decision', 'land_use',
+export const COLS = ['council_id', 'app_number', 'description', 'address', 'eircode', 'lat', 'lng', 'status', 'app_type', 'decision', 'land_use',
   'categories', 'site_area', 'floor_area', 'residential_units', 'one_off_house', 'received_date', 'decision_due_date', 'decision_date',
   'grant_date', 'expiry_date', 'withdrawn_date', 'fi_request_date', 'fi_received_date', 'appeal_ref', 'appeal_status', 'appeal_decision',
   'appeal_decision_date', 'link', 'content_hash'] as const;
@@ -95,7 +97,23 @@ const COLS = ['council_id', 'app_number', 'description', 'address', 'eircode', '
 // Static column list only — no user input reaches this fragment.
 const UPDATE_SET = COLS.filter((c) => c !== 'council_id' && c !== 'app_number').map((c) => `${c} = excluded.${c}`).join(', ');
 
-async function writePage(sql: Sql, apps: NormalisedApp[]) {
+export type Comparable = Parameters<typeof diffEvents>[0] & object;
+
+/** Nothing known yet: used as the "before" of a row first seen through a decision or appeal, so it raises
+ *  decision/appeal events rather than a "new application" one. */
+export const NOTHING_KNOWN: Comparable = {
+  status: null, decision: null, fi_request_date: null, appeal_ref: null, appeal_status: null, appeal_decision: null, withdrawn_date: null,
+};
+
+export type UpsertOptions = {
+  /** Existing rows for which this returns true are left untouched. */
+  insertOnly?: (a: NormalisedApp) => boolean;
+  /** The "before" state used for event detection when a row is new (default: null, i.e. a "new" event). */
+  prevForNew?: (a: NormalisedApp) => Comparable | null;
+};
+
+/** Writes rows whose content changed and records an application_event for every real change. */
+export async function upsertApps(sql: Sql, apps: NormalisedApp[], opts: UpsertOptions = {}) {
   if (!apps.length) return { inserted: 0, updated: 0, unchanged: 0, events: 0 };
   const ids = await councilIds(sql, apps.map((a) => a.council));
   // Last one wins if the source repeats a key within a page.
@@ -113,7 +131,11 @@ async function writePage(sql: Sql, apps: NormalisedApp[]) {
         on a.council_id = k.cid and a.app_number = k.num
       for update of a`;
     const prev = new Map(existing.map((e) => [`${e.council_id}|${e.app_number}`, e]));
-    const changed = rows.filter((r) => prev.get(`${r.council_id}|${r.app_number}`)?.content_hash !== r.content_hash);
+    const changed = rows.filter((r) => {
+      const before = prev.get(`${r.council_id}|${r.app_number}`);
+      if (before && opts.insertOnly?.(r)) return false;
+      return before?.content_hash !== r.content_hash;
+    });
     if (!changed.length) return { inserted: 0, updated: 0, unchanged: rows.length, events: 0 };
 
     const values = changed.map((r) => Object.fromEntries(COLS.map((c) => [c, (r as unknown as Record<string, unknown>)[c]])));
@@ -128,8 +150,9 @@ async function writePage(sql: Sql, apps: NormalisedApp[]) {
     let inserted = 0;
     for (const r of changed) {
       const key = `${r.council_id}|${r.app_number}`;
-      const before = prev.get(key) ?? null;
-      if (!before) inserted++;
+      const known = prev.get(key) ?? null;
+      if (!known) inserted++;
+      const before = known ?? (opts.prevForNew ? opts.prevForNew(r) : null);
       for (const ev of diffEvents(before, r)) events.push({ application_id: idByKey.get(key)!, ...ev });
     }
     if (events.length) await tx`insert into application_events ${tx(events as never, ['application_id', 'kind', 'old_value', 'new_value'])}`;
@@ -153,7 +176,8 @@ export async function runIngest(o: IngestOptions): Promise<IngestResult> {
       if (n) apps.push(n);
       else res.skipped++;
     }
-    const w = await writePage(o.sql, apps);
+    const only = o.insertOnlyCouncils;
+    const w = await upsertApps(o.sql, apps, only?.size ? { insertOnly: (a) => only.has(a.council.name) } : {});
     res.inserted += w.inserted; res.updated += w.updated; res.unchanged += w.unchanged; res.events += w.events;
     res.nextOffset += features.length;
     if (!features.length || (!exceeded && features.length < pageSize)) { res.done = true; break; }

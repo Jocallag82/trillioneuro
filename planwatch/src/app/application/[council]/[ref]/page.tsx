@@ -4,10 +4,10 @@ import { notFound } from 'next/navigation';
 import { AppList, DecisionBadge } from '@/components/AppCard';
 import { Breadcrumbs, CtaBox, JsonLd } from '@/components/ui';
 import { applicationEvents, getApplication, nearbyApplications } from '@/lib/queries';
-import { CATEGORY_BY_SLUG, EVENT_LABEL, daysBetween, observationDeadline, shortTitle, type EventKind } from '@/lib/planning';
+import { CATEGORY_BY_SLUG, EVENT_LABEL, daysBetween, shortTitle, submissionDeadline, type EventKind } from '@/lib/planning';
 import { appPath, councilCategoryPath, councilPath } from '@/lib/paths';
 import { fmtDate, todayIE } from '@/lib/util';
-import { siteUrl } from '@/lib/site';
+import { SOURCE_DATASET_URL, councilLists, siteUrl } from '@/lib/site';
 import { trackApplication } from './actions';
 
 export const revalidate = 21600;
@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { council, ref } = await params;
   const a = await getApplication(council, ref);
   if (!a) return { title: 'Planning application not found', robots: { index: false } };
-  const deadline = observationDeadline(a.received_date);
+  const deadline = submissionDeadline(a.received_date, a.description)?.date ?? null;
   const open = !a.decision && !a.withdrawn_date && deadline && deadline >= todayIE();
   const lead = a.decision ? `Decision: ${a.decision}` : a.withdrawn_date ? 'Withdrawn' : open ? `Observations by ${fmtDate(deadline)}` : (a.status || 'Planning application');
   return {
@@ -39,9 +39,11 @@ export default async function ApplicationPage({ params }: P) {
   const a = await getApplication(council, ref);
   if (!a) notFound();
   const [events, nearby] = await Promise.all([applicationEvents(a.id), nearbyApplications(a)]);
-  const deadline = observationDeadline(a.received_date);
+  const sub = submissionDeadline(a.received_date, a.description);
+  const deadline = sub?.date ?? null;
   const today = todayIE();
   const open = !a.decision && !a.withdrawn_date && deadline && deadline >= today;
+  const lists = councilLists(council);
   const title = shortTitle(a.description, 110);
   const url = `${siteUrl()}${appPath(council, a.app_number)}`;
   return (
@@ -50,7 +52,7 @@ export default async function ApplicationPage({ params }: P) {
       <JsonLd data={{ '@context': 'https://schema.org', '@type': 'WebPage', name: title, url, dateModified: new Date(a.updated_at).toISOString(),
         about: { '@type': 'Place', name: a.address, address: { '@type': 'PostalAddress', streetAddress: a.address, addressCountry: 'IE', ...(a.eircode ? { postalCode: a.eircode } : {}) },
           ...(a.lat !== null ? { geo: { '@type': 'GeoCoordinates', latitude: a.lat, longitude: a.lng } } : {}) },
-        isBasedOn: 'https://data.gov.ie/dataset/planning-application-points', publisher: { '@type': 'Organization', name: 'Planwatch.ie' } }} />
+        isBasedOn: SOURCE_DATASET_URL, publisher: { '@type': 'Organization', name: 'Planwatch.ie' } }} />
       <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
         <article>
           <p className="eyebrow">{a.council_full_name} · Ref {a.app_number}</p>
@@ -104,11 +106,15 @@ export default async function ApplicationPage({ params }: P) {
               <>
                 <p className="mt-1 text-2xl font-extrabold">{fmtDate(deadline)}</p>
                 <p className="text-sm text-ink-2">{open ? `About ${daysBetween(today, deadline)} days left (estimate).` : 'The estimated period has ended.'}</p>
-                <p className="mt-2 text-xs text-muted">Estimated as five weeks from the received date, excluding 24 Dec–1 Jan, under the 2000 Act rules. Confirm on the council’s file. <Link className="underline" href="/guides/how-to-object-to-a-planning-application">How to make an observation</Link></p>
+                <p className="mt-2 text-xs text-muted">{sub?.weeks === 2
+                  ? <>Two weeks from the received date: this looks like an application for small-scale solar (11 kW or less) or a heat pump, which has a two-week period. If it includes other works the period is five weeks, to {fmtDate(sub.fiveWeeks)}. </>
+                  : <>Five weeks from the received date. </>}
+                  24 Dec–1 Jan is not counted. The site notice and the council’s file are authoritative. <Link className="underline" href="/guides/how-to-object-to-a-planning-application">How to make an observation</Link></p>
               </>
             ) : <p className="mt-1 text-sm text-muted">No received date published.</p>}
           </div>
-          {a.link && <a href={a.link} rel="nofollow noopener" target="_blank" className="btn btn-primary w-full">View the council’s planning file ↗</a>}
+          {a.link ? <a href={a.link} rel="nofollow noopener" target="_blank" className="btn btn-primary w-full">View the council’s planning file ↗</a>
+            : lists && <a href={lists.searchUrl} rel="nofollow noopener" target="_blank" className="btn btn-primary w-full">Search {a.council_name}’s planning files ↗</a>}
           <form action={trackApplication} className="card p-5">
             <input type="hidden" name="application_id" value={a.id} />
             <input type="hidden" name="back" value={appPath(council, a.app_number)} />
@@ -116,7 +122,7 @@ export default async function ApplicationPage({ params }: P) {
             <p className="mt-1 text-sm text-ink-2">Get an email when there is a decision, further-information request or appeal.</p>
             <button className="btn btn-notice mt-3 w-full" type="submit">Track it — free</button>
           </form>
-          <p className="text-xs text-muted">Data from the national planning applications dataset (CC BY 4.0), first seen {fmtDate(a.first_seen_at)}, last updated {fmtDate(a.updated_at)}. Something wrong, or want this page removed? <Link className="underline" rel="nofollow" prefetch={false} href={`/contact?ref=${encodeURIComponent(`${a.council_name} ${a.app_number}`)}`}>Tell us</Link>.</p>
+          <p className="text-xs text-muted">Data from the national planning applications dataset{lists ? ` and ${lists.name}` : ''} (CC BY 4.0), first seen {fmtDate(a.first_seen_at)}, last updated {fmtDate(a.updated_at)}. Something wrong, or want this page removed? <Link className="underline" rel="nofollow" prefetch={false} href={`/contact?ref=${encodeURIComponent(`${a.council_name} ${a.app_number}`)}`}>Tell us</Link>.</p>
         </aside>
       </div>
       <CtaBox title={`Alerts for ${a.council_name}`}>Get new applications like this one by email.</CtaBox>

@@ -5,6 +5,7 @@ import { log, errMsg } from './log';
 import { sendEmail, templates, retryOutbox } from './email';
 import { rateLimit } from './security';
 import { runIngest, arcgisFetcher, ensureCouncils, type IngestResult } from './ingest';
+import { runDccWeekly, DCC_COUNCIL, DCC_LISTS_URL, type DccRunResult } from './dcc-weekly';
 import { runMatching } from './alerts';
 import { sendDigests, sendTrackingUpdates } from './digest';
 
@@ -51,8 +52,33 @@ export async function ingestJob(opts: { windowDays?: number; startOffset?: numbe
       decisionWindowDays: await setting('decision_window_days', 45),
       startOffset: opts.startOffset ?? 0,
       timeBudgetMs: opts.timeBudgetMs ?? 200_000,
+      insertOnlyCouncils: ownFeedCouncils(),
     });
   }, (r) => !r.done);
+}
+
+/** Councils kept current by their own feed rather than the national dataset. */
+export function ownFeedCouncils(): Set<string> {
+  return new Set(env.councilFeeds.has('dublin-city') ? [DCC_COUNCIL] : []);
+}
+
+/** Weekly lists: allow for a late upload over a bank holiday before raising the alarm. */
+const DCC_STALE_DAYS = 16;
+
+/** Council feeds that fill gaps in the national dataset (Dublin City's weekly lists). */
+export async function councilFeedsJob() {
+  type Dcc = DccRunResult & { newestStoredWeek: string | null; stale: boolean };
+  return withJob<{ dublinCity: Dcc | 'off' }>('council-feeds', async () => {
+    if (!env.councilFeeds.has('dublin-city')) return { dublinCity: 'off' };
+    const pageUrl = env.dccListsUrl ?? DCC_LISTS_URL;
+    const run = await runDccWeekly({ sql: sql as never, pageUrl });
+    const [{ newest }] = await sql<{ newest: string | null }[]>`select max(week_end)::text newest from source_documents where source = 'dcc-weekly'`;
+    const stale = !newest || Date.now() - Date.parse(newest) > DCC_STALE_DAYS * 86_400_000;
+    if (stale) {
+      await notifyOperator('Dublin City weekly lists look stale', `The newest Dublin City weekly list processed covers the week ending ${newest ?? '(none yet)'}. Check ${pageUrl} and /admin.`, 'stale-dcc');
+    }
+    return { dublinCity: { ...run, newestStoredWeek: newest, stale } };
+  }, (r) => r.dublinCity !== 'off' && (r.dublinCity.unreadable > 0 || r.dublinCity.stale));
 }
 
 /** Housekeeping: retention policy and mail retries. */
@@ -83,12 +109,13 @@ export async function freshnessCheck() {
 /** The whole daily pipeline. Each stage is recorded separately so one failure doesn't hide the others. */
 export async function dailyPipeline() {
   const ingest = await ingestJob();
+  const councilFeeds = await councilFeedsJob();
   const matching = await withJob('match', async () => runMatching(sql as never));
   const digests = await withJob('digest', async () => sendDigests());
   const tracking = await withJob('tracking', async () => sendTrackingUpdates());
   const housekeeping = await withJob('maintenance', maintenance);
   const freshness = await withJob('freshness', freshnessCheck);
-  return { ingest, matching, digests, tracking, housekeeping, freshness };
+  return { ingest, councilFeeds, matching, digests, tracking, housekeeping, freshness };
 }
 
 export function cronAuthorised(req: Request): boolean {

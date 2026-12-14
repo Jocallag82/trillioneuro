@@ -32,7 +32,8 @@ export async function runMatching(sql: Sql, now = new Date()): Promise<{ alerts:
     select id::text, council_id, categories, description, address, residential_units, floor_area::float8 floor_area, lat, lng, first_seen_at
     from applications
     where first_seen_at > ${since} and first_seen_at <= ${now} and hidden_at is null
-      and (received_date is null or received_date >= (${now}::timestamptz - make_interval(days => ${FRESH_DAYS}))::date)`;
+      -- Only genuinely new applications: a row first seen through a decision or appeal list has no received date.
+      and received_date >= (${now}::timestamptz - make_interval(days => ${FRESH_DAYS}))::date`;
   const decisions = await sql<(CandidateApp & { event_at: Date })[]>`
     select a.id::text, a.council_id, a.categories, a.description, a.address, a.residential_units, a.floor_area::float8 floor_area, a.lat, a.lng,
            a.first_seen_at, max(e.created_at) event_at

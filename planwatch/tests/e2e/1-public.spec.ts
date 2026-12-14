@@ -16,15 +16,17 @@ async function a11y(page: Page) {
 
 let appUrl = '';
 
-test('daily pipeline loads the national dataset and records each stage', async ({ request }) => {
+test('daily pipeline loads the national dataset and Dublin City lists, and records each stage', async ({ request }) => {
   const r = await runCron(request);
   expect(r.ok).toBe(true);
   expect(r.ingest.result).toMatchObject({ fetched: 80, inserted: 80, done: true });
+  expect(r.councilFeeds.result).toMatchObject({ dublinCity: { fetched: 1, records: 2, unreadable: 0, inserted: 2, stale: false } });
   const [{ n }] = await db`select count(*)::int n from applications`;
-  expect(n).toBe(80);
+  expect(n).toBe(82);
   const runs = await db`select job, status from job_runs order by id`;
   expect(runs.map((x) => x.status)).not.toContain('error');
-  expect(runs.map((x) => x.job)).toEqual(['ingest', 'match', 'digest', 'tracking', 'maintenance', 'freshness']);
+  expect(r.councilFeeds.status).toBe('ok'); // not 'partial': nothing unreadable, lists current
+  expect(runs.map((x) => x.job)).toEqual(['ingest', 'council-feeds', 'match', 'digest', 'tracking', 'maintenance', 'freshness']);
   const [a] = await db`select c.slug, a.slug app from applications a join councils c on c.id = a.council_id where c.slug = 'galway-county' order by a.id limit 1`;
   appUrl = `/application/${a.slug}/${a.app}`;
 });
@@ -49,6 +51,14 @@ test('council and category landing pages', async ({ page }) => {
     expect(types, path).toContain('BreadcrumbList');
   }
   await a11y(page);
+});
+
+test('Dublin City application from the weekly lists has a page, with no applicant name', async ({ page }) => {
+  const [a] = await db`select a.slug from applications a join councils c on c.id = a.council_id where c.slug = 'dublin-city' and a.app_number = 'WEB9001/26'`;
+  const res = await page.goto(`/application/dublin-city/${a.slug}`);
+  expect(res?.status()).toBe(200);
+  await expect(page.getByText('Single storey extension to the rear and a new rooflight').first()).toBeVisible();
+  expect(await page.content()).not.toContain('Test Applicant');
 });
 
 test('application page shows the deadline estimate and tracking', async ({ page }) => {
@@ -96,6 +106,9 @@ test('observation deadline calculator works in the browser', async ({ page }) =>
   await page.goto('/tools/observation-deadline');
   const input = page.locator('input[type="date"]');
   await input.fill('2026-12-15');
-  // Five weeks beginning on the received date, with 24 Dec–1 Jan disregarded (s.251, 2000 Act).
+  // Five weeks beginning on the received date, with 24 Dec–1 Jan disregarded (s.251, 2000 Act; s.402, 2024 Act).
   await expect(page.locator('[aria-live="polite"]')).toContainText('Wednesday 27 January 2027');
+  // Two weeks for small-scale solar and heat pump applications.
+  await page.getByRole('checkbox').check();
+  await expect(page.locator('[aria-live="polite"]')).toContainText('Wednesday 6 January 2027');
 });
