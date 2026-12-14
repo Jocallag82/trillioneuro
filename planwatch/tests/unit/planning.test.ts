@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   categorise, compileAlert, councilFor, decisionOutcome, diffEvents, distanceKm, findEircode, isChristmasPeriod, keywordRegex,
-  normaliseEircode, normaliseFeature, normaliseStatus, normaliseType, observationDeadline, parseKeywords, shortTitle, slugify, COUNCILS,
+  maybeTwoWeekPeriod, normaliseEircode, normaliseFeature, normaliseStatus, normaliseType, observationDeadline, parseKeywords, shortTitle, slugify, submissionDeadline, COUNCILS,
   type AlertCriteria, type MatchableApp,
 } from '@/lib/planning';
 import fixture from '../fixtures/source-page.json';
@@ -127,6 +127,20 @@ describe('observation deadline', () => {
   it('rejects bad input', () => {
     expect(observationDeadline(null)).toBeNull();
     expect(observationDeadline('07/12/2026')).toBeNull();
+  });
+  it('is two weeks for small-scale solar and heat pump applications (S.I. 274/2025)', () => {
+    expect(observationDeadline('2026-03-03', 2)).toBe('2026-03-16');
+    // 2026-12-15 to 12-23 is 9 days; 24 Dec–1 Jan is skipped; 5 more days end on 6 January.
+    expect(observationDeadline('2026-12-15', 2)).toBe('2027-01-06');
+  });
+  it('flags descriptions that may have the two-week period, and shows both dates', () => {
+    for (const d of ['Installation of 12 solar PV panels on the south-facing roof', 'Air to water heat pump to side of dwelling', 'Photovoltaic array on garage roof'])
+      expect(maybeTwoWeekPeriod(d), d).toBe(true);
+    for (const d of ['Single storey extension to rear', 'Ground source heat pump and borehole', '5 MW solar farm with battery storage', 'Solar park on 20 ha'])
+      expect(maybeTwoWeekPeriod(d), d).toBe(false);
+    expect(submissionDeadline('2026-03-03', 'Solar panels on roof')).toEqual({ date: '2026-03-16', weeks: 2, fiveWeeks: '2026-04-06' });
+    expect(submissionDeadline('2026-03-03', 'Rear extension')).toEqual({ date: '2026-04-06', weeks: 5, fiveWeeks: '2026-04-06' });
+    expect(submissionDeadline(null, 'Solar panels')).toBeNull();
   });
 });
 

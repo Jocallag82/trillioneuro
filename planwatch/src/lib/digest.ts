@@ -4,7 +4,7 @@ import 'server-only';
 import { sql } from './db';
 import { env } from './env';
 import { sendEmail, signature } from './email';
-import { EVENT_LABEL, observationDeadline, shortTitle, type EventKind } from './planning';
+import { EVENT_LABEL, shortTitle, submissionDeadline, type EventKind } from './planning';
 import { fmtDate } from './util';
 import { appPath } from './paths';
 import { log } from './log';
@@ -32,11 +32,11 @@ export function renderDigest(user: { name: string; unsubUrl: string }, items: Di
     for (const it of list) {
       if (shown >= maxItems) break;
       shown++;
-      const deadline = it.reason === 'new' ? observationDeadline(it.received_date) : null;
+      const deadline = it.reason === 'new' ? submissionDeadline(it.received_date, it.description) : null;
       lines.push(
         `${it.reason === 'decision' ? `DECISION: ${it.decision ?? 'made'} — ` : ''}${shortTitle(it.description, 110)}`,
         `   ${it.address || 'Address not published'} · ${it.council_name} · Ref ${it.app_number}`,
-        `   Received ${fmtDate(it.received_date)}${deadline ? ` · Observations by ~${fmtDate(deadline)} (estimate)` : ''}`,
+        `   Received ${fmtDate(it.received_date)}${deadline ? ` · Observations by ~${fmtDate(deadline.date)} (estimate${deadline.weeks === 2 ? `: 2 weeks for small-scale solar or heat pumps, ~${fmtDate(deadline.fiveWeeks)} if other works are included` : ''})` : ''}`,
         `   ${env.appUrl}${appPath(it.council_slug, it.app_number)}?utm_source=digest&utm_medium=email`,
         '',
       );

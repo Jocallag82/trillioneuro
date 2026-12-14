@@ -106,6 +106,9 @@ test('observation deadline calculator works in the browser', async ({ page }) =>
   await page.goto('/tools/observation-deadline');
   const input = page.locator('input[type="date"]');
   await input.fill('2026-12-15');
-  // Five weeks beginning on the received date, with 24 Dec–1 Jan disregarded (s.251, 2000 Act).
+  // Five weeks beginning on the received date, with 24 Dec–1 Jan disregarded (s.251, 2000 Act; s.402, 2024 Act).
   await expect(page.locator('[aria-live="polite"]')).toContainText('Wednesday 27 January 2027');
+  // Two weeks for small-scale solar and heat pump applications.
+  await page.getByRole('checkbox').check();
+  await expect(page.locator('[aria-live="polite"]')).toContainText('Wednesday 6 January 2027');
 });

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { AppSummary } from '@/lib/queries';
-import { CATEGORY_BY_SLUG, decisionOutcome, observationDeadline, shortTitle } from '@/lib/planning';
+import { CATEGORY_BY_SLUG, decisionOutcome, shortTitle, submissionDeadline } from '@/lib/planning';
 import { appPath } from '@/lib/paths';
 import { fmtDate, todayIE } from '@/lib/util';
 
@@ -12,7 +12,7 @@ export function DecisionBadge({ decision, withdrawn }: { decision: string | null
 }
 
 export function AppCard({ a, showCouncil = true }: { a: AppSummary; showCouncil?: boolean }) {
-  const deadline = !a.decision ? observationDeadline(a.received_date) : null;
+  const deadline = !a.decision ? submissionDeadline(a.received_date, a.description)?.date ?? null : null;
   const open = deadline && deadline >= todayIE();
   return (
     <li className="card p-4 transition hover:border-navy/40">

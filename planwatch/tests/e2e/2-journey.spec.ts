@@ -8,6 +8,8 @@ const password = 'correct horse battery staple';
 let userId = '';
 let alertId = '';
 let page: Page; // one browser session for the whole journey
+// Weekly digests go out on Mondays, Irish time (see isWeeklyDay in src/lib/digest.ts).
+const isDublinMonday = () => new Intl.DateTimeFormat('en-IE', { timeZone: 'Europe/Dublin', weekday: 'short' }).format(new Date()) === 'Mon';
 
 test.beforeAll(async ({ browser }) => { page = await browser.newPage({ baseURL: BASE }); });
 test.afterAll(async () => { await page.close(); });
@@ -56,9 +58,12 @@ test('create an alert with a live preview, limited by the free plan', async () =
 test('new applications are matched to the alert', async ({ request }) => {
   // Pretend the alert existed before today's applications arrived.
   await db`update alerts set matched_through = now() - interval '1 day' where id = ${alertId}`;
+  const mondayBefore = isDublinMonday();
   await runCron(request);
-  const [{ n }] = await db`select count(*)::int n from alert_matches where alert_id = ${alertId} and sent_at is null`;
+  const [{ n, unsent }] = await db`select count(*)::int n, (count(*) filter (where sent_at is null))::int unsent from alert_matches where alert_id = ${alertId}`;
   expect(n).toBeGreaterThan(0);
+  // A free alert is weekly: its matches wait for Monday's digest, or go out in this run if today is Monday.
+  if (mondayBefore === isDublinMonday()) expect(unsent).toBe(mondayBefore ? 0 : n);
 });
 
 test('track an application from its public page', async () => {
@@ -97,7 +102,12 @@ test('paid features: CSV export and daily digests', async ({ request }) => {
   await page.getByRole('radio', { name: /Daily/ }).check();
   await page.getByRole('button', { name: 'Save changes' }).click();
   await page.waitForURL(/saved=1/);
+  // Matches waiting for the next digest (on a Monday the weekly run above has already sent them).
+  await db`update alert_matches set sent_at = null where alert_id = ${alertId}`;
+  const [{ before }] = await db`select count(*)::int before from email_outbox where to_email = ${email} and template = 'digest'`;
   await runCron(request);
+  const [{ after }] = await db`select count(*)::int after from email_outbox where to_email = ${email} and template = 'digest'`;
+  expect(after).toBe(before + 1);
   const digest = await emailBody(email, 'digest');
   expect(digest).toContain('Galway dwellings');
   expect(digest).toMatch(/\/application\/galway-county\/\S+\?utm_source=digest/);

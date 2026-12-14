@@ -374,7 +374,7 @@ export const EVENT_LABEL: Record<EventKind, string> = {
 };
 
 // Observation deadline helpers live in a client-safe module (no node:crypto) and are re-exported here.
-export { observationDeadline, isChristmasPeriod, daysBetween } from './planning-dates';
+export { observationDeadline, submissionDeadline, maybeTwoWeekPeriod, isChristmasPeriod, daysBetween } from './planning-dates';
 
 // ───────────────────────── Geo ─────────────────────────
 export function distanceKm(lat1: number, lng1: number, lat2: number, lng2: number): number {

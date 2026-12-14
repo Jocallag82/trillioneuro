@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { AppList, DecisionBadge } from '@/components/AppCard';
 import { Breadcrumbs, CtaBox, JsonLd } from '@/components/ui';
 import { applicationEvents, getApplication, nearbyApplications } from '@/lib/queries';
-import { CATEGORY_BY_SLUG, EVENT_LABEL, daysBetween, observationDeadline, shortTitle, type EventKind } from '@/lib/planning';
+import { CATEGORY_BY_SLUG, EVENT_LABEL, daysBetween, shortTitle, submissionDeadline, type EventKind } from '@/lib/planning';
 import { appPath, councilCategoryPath, councilPath } from '@/lib/paths';
 import { fmtDate, todayIE } from '@/lib/util';
 import { SOURCE_DATASET_URL, councilLists, siteUrl } from '@/lib/site';
@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { council, ref } = await params;
   const a = await getApplication(council, ref);
   if (!a) return { title: 'Planning application not found', robots: { index: false } };
-  const deadline = observationDeadline(a.received_date);
+  const deadline = submissionDeadline(a.received_date, a.description)?.date ?? null;
   const open = !a.decision && !a.withdrawn_date && deadline && deadline >= todayIE();
   const lead = a.decision ? `Decision: ${a.decision}` : a.withdrawn_date ? 'Withdrawn' : open ? `Observations by ${fmtDate(deadline)}` : (a.status || 'Planning application');
   return {
@@ -39,7 +39,8 @@ export default async function ApplicationPage({ params }: P) {
   const a = await getApplication(council, ref);
   if (!a) notFound();
   const [events, nearby] = await Promise.all([applicationEvents(a.id), nearbyApplications(a)]);
-  const deadline = observationDeadline(a.received_date);
+  const sub = submissionDeadline(a.received_date, a.description);
+  const deadline = sub?.date ?? null;
   const today = todayIE();
   const open = !a.decision && !a.withdrawn_date && deadline && deadline >= today;
   const lists = councilLists(council);
@@ -105,7 +106,10 @@ export default async function ApplicationPage({ params }: P) {
               <>
                 <p className="mt-1 text-2xl font-extrabold">{fmtDate(deadline)}</p>
                 <p className="text-sm text-ink-2">{open ? `About ${daysBetween(today, deadline)} days left (estimate).` : 'The estimated period has ended.'}</p>
-                <p className="mt-2 text-xs text-muted">Estimated as five weeks from the received date, excluding 24 Dec–1 Jan, under the 2000 Act rules. Confirm on the council’s file. <Link className="underline" href="/guides/how-to-object-to-a-planning-application">How to make an observation</Link></p>
+                <p className="mt-2 text-xs text-muted">{sub?.weeks === 2
+                  ? <>Two weeks from the received date: this looks like an application for small-scale solar (11 kW or less) or a heat pump, which has a two-week period. If it includes other works the period is five weeks, to {fmtDate(sub.fiveWeeks)}. </>
+                  : <>Five weeks from the received date. </>}
+                  24 Dec–1 Jan is not counted. The site notice and the council’s file are authoritative. <Link className="underline" href="/guides/how-to-object-to-a-planning-application">How to make an observation</Link></p>
               </>
             ) : <p className="mt-1 text-sm text-muted">No received date published.</p>}
           </div>
