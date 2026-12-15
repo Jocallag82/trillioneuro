@@ -67,14 +67,19 @@ function matchGlob(/** @type {string[]} */ globs, /** @type {string} */ name) {
   return globs.some((g) => globToRegExp(g).test(name));
 }
 
+/** Whether a check name matches an ignore entry: exact, or a prefix ending in `*`. */
+export function ignored(/** @type {string} */ name, /** @type {string[]} */ list) {
+  return list.some((e) => (e.endsWith('*') ? e.length > 1 && name.startsWith(e.slice(0, -1)) : name === e));
+}
+
 /**
  * Whether the check runs on the head commit allow a merge.
  * @param {{ name: string, status: string, conclusion: string|null }[]} runs
  * @param {{ ignore?: string[], required?: string[] }} o
  */
 export function checksVerdict(runs, o = {}) {
-  const ignore = new Set(o.ignore ?? []);
-  const relevant = runs.filter((r) => !ignore.has(r.name));
+  const ignore = o.ignore ?? [];
+  const relevant = runs.filter((r) => !ignored(r.name, ignore));
   if (!relevant.length) return { ok: false, why: 'no checks have run on the head commit yet' };
   const pending = relevant.filter((r) => r.status !== 'completed');
   if (pending.length) return { ok: false, why: `checks still running: ${pending.map((r) => r.name).join(', ')}` };
@@ -163,8 +168,10 @@ async function main() {
     const files = (await gh.list(`/pulls/${pr.number}/files`, 300)).map((f) => String(f.filename));
     const runs = (await gh.call('GET', `/commits/${pr.head.sha}/check-runs?per_page=100`))?.check_runs ?? [];
     const status = await gh.call('GET', `/commits/${pr.head.sha}/status`);
-    let checks = checksVerdict(runs, { ignore: ['automerge'] });
-    if (checks.ok && status?.state === 'failure') checks = { ok: false, why: 'a commit status is failing' };
+    const ignore = ['automerge', ...cfg.autoMerge.ignoreChecks];
+    let checks = checksVerdict(runs, { ignore });
+    const badStatus = (status?.statuses ?? []).filter((/** @type {{ context: string, state: string }} */ s) => !ignored(s.context, ignore) && (s.state === 'failure' || s.state === 'error' || s.state === 'pending'));
+    if (checks.ok && badStatus.length) checks = { ok: false, why: `commit status not passing: ${badStatus.map((/** @type {{ context: string, state: string }} */ s) => `${s.context} (${s.state})`).join(', ')}` };
     // Maintenance PRs are opened with the job token, which starts no workflows: their evidence is the check.
     if (lite.user.login === 'github-actions[bot]' && !runs.length) checks = { ok: true, why: 'pipeline evidence passed (no workflow checks on bot-opened PRs)' };
     // Commits on the default branch that the PR does not have, and the files they change.

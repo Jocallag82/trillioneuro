@@ -22,7 +22,7 @@ import path from 'node:path';
  *   guard: import('./guard.mjs').GuardConfig,
  *   probes: Probe[],
  *   databases: string[],
- *   autoMerge: { enabled: boolean, dependabot: boolean, maintTasks: string[], denyPackages: string[], allowZeroMinor: boolean, maxPerRun: number },
+ *   autoMerge: { enabled: boolean, dependabot: boolean, maintTasks: string[], denyPackages: string[], allowZeroMinor: boolean, maxPerRun: number, ignoreChecks: string[] },
  *   deploy: { teamId: string, rollback: boolean, rounds: number, gapSec: number, settleSec: number, projects: Record<string, { probes: Probe[] }> },
  * }} MaintConfig
  */
@@ -41,7 +41,7 @@ export const DEFAULTS = {
   probes: [],
   databases: [],
   // Deterministic fixes only; payment SDKs never update by themselves.
-  autoMerge: { enabled: true, dependabot: true, maintTasks: ['audit', 'lint'], denyPackages: ['stripe', '@stripe/*', '@paddle/*', 'paddle*'], allowZeroMinor: true, maxPerRun: 3 },
+  autoMerge: { enabled: true, dependabot: true, maintTasks: ['audit', 'lint'], denyPackages: ['stripe', '@stripe/*', '@paddle/*', 'paddle*'], allowZeroMinor: true, maxPerRun: 3, ignoreChecks: [] },
   deploy: { teamId: '', rollback: true, rounds: 3, gapSec: 40, settleSec: 45, projects: {} },
 };
 
@@ -155,6 +155,7 @@ export function normalizeConfig(raw) {
       denyPackages: [...new Set([...d.autoMerge.denyPackages, ...strList(r.autoMerge?.denyPackages, 'autoMerge.denyPackages', [])])],
       allowZeroMinor: bool(r.autoMerge?.allowZeroMinor, 'autoMerge.allowZeroMinor', d.autoMerge.allowZeroMinor),
       maxPerRun: num(r.autoMerge?.maxPerRun, 'autoMerge.maxPerRun', d.autoMerge.maxPerRun, 1, 20),
+      ignoreChecks: strList(r.autoMerge?.ignoreChecks, 'autoMerge.ignoreChecks', d.autoMerge.ignoreChecks).filter((n) => n.trim() && n.trim() !== '*'),
     },
     deploy: {
       teamId: String(r.deploy?.teamId ?? ''),
