@@ -105,17 +105,14 @@ jobs:
 
   verify:
     needs: [gate, propose]
-    runs-on: [self-hosted, minipc]
+    runs-on: ubuntu-latest
     timeout-minutes: 90
-    defaults:
-      run:
-        shell: C:\PROGRA~1\Git\bin\bash.exe --noprofile --norc -eo pipefail {0}
     permissions:
       contents: write
       pull-requests: write
       issues: write
     env:
-      MAINT_SHELL: 'C:\PROGRA~1\Git\bin\bash.exe'
+      MAINT_SHELL: ''
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

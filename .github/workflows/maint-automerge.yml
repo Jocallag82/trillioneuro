@@ -38,11 +38,8 @@ concurrency:
 
 jobs:
   automerge:
-    runs-on: [self-hosted, minipc]
+    runs-on: ubuntu-latest
     timeout-minutes: 15
-    defaults:
-      run:
-        shell: C:\PROGRA~1\Git\bin\bash.exe --noprofile --norc -eo pipefail {0}
     steps:
       - uses: actions/checkout@v4
         with:

@@ -1,12 +1,8 @@
 {
-  "$comment": "Maintenance system settings. See portfolio-intel/MAINTENANCE.md. Two apps; checks run only for the app a change touches.",
+  "$comment": "Maintenance system settings. See portfolio-intel/MAINTENANCE.md. Two apps; checks run only for the app a change touches. Public repository: GitHub-hosted runners only (free for public repos, and pull request code never runs on the self-hosted mini PC).",
   "nodeVersion": "22",
   "runners": {
-    "heavy": [
-      "self-hosted",
-      "minipc"
-    ],
-    "heavyShell": "C:\\PROGRA~1\\Git\\bin\\bash.exe --noprofile --norc -eo pipefail {0}",
+    "heavy": "ubuntu-latest",
     "ai": "ubuntu-latest"
   },
   "apps": [

@@ -33,13 +33,10 @@ concurrency:
 
 jobs:
   triage:
-    runs-on: [self-hosted, minipc]
+    runs-on: ubuntu-latest
     timeout-minutes: 60
-    defaults:
-      run:
-        shell: C:\PROGRA~1\Git\bin\bash.exe --noprofile --norc -eo pipefail {0}
     env:
-      MAINT_SHELL: 'C:\PROGRA~1\Git\bin\bash.exe'
+      MAINT_SHELL: ''
     steps:
       - uses: actions/checkout@v4
         with:

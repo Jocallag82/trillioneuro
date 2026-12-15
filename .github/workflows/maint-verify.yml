@@ -23,13 +23,10 @@ concurrency:
 jobs:
   evidence:
     if: github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
-    runs-on: [self-hosted, minipc]
+    runs-on: ubuntu-latest
     timeout-minutes: 90
-    defaults:
-      run:
-        shell: C:\PROGRA~1\Git\bin\bash.exe --noprofile --norc -eo pipefail {0}
     env:
-      MAINT_SHELL: 'C:\PROGRA~1\Git\bin\bash.exe'
+      MAINT_SHELL: ''
     steps:
       - uses: actions/checkout@v4
         with:
