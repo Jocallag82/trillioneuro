@@ -26,7 +26,7 @@ export function prBody(/** @type {{ spec: any, summary: string, guard: ReturnTyp
   return [
     spec.issue ? `${p.passed && !guard.sensitive.length && !guard.architectural ? 'Closes' : 'Refs'} #${spec.issue}` : `Scheduled ${spec.task} task.`,
     '',
-    `Prepared by ${who} in the maintenance pipeline${p.runUrl ? ` ([run](${p.runUrl}))` : ''}. **Review before merging: nothing here merges or deploys by itself.**`,
+    `Prepared by ${who} in the maintenance pipeline${p.runUrl ? ` ([run](${p.runUrl}))` : ''}. ${['audit', 'lint'].includes(spec.task) ? '**Merges by itself** once every check has passed (deterministic tool fix); add the label `hold` to stop it.' : '**Review before merging: Claude\'s changes never merge by themselves.**'}`,
     '',
     p.summary.trim() || '_No summary was written._',
     '',

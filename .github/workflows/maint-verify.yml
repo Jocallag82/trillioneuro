@@ -1,4 +1,4 @@
-# Pull request evidence. Managed by portfolio-intel/maintenance (kit 1.0.0):
+# Pull request evidence. Managed by portfolio-intel/maintenance (kit 1.1.0):
 # reinstall with the kit's install.mjs instead of editing here.
 #
 # Pull requests never deploy, so this is where every PR, Dependabot's included,
@@ -23,10 +23,13 @@ concurrency:
 jobs:
   evidence:
     if: github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, minipc]
     timeout-minutes: 90
+    defaults:
+      run:
+        shell: C:\PROGRA~1\Git\bin\bash.exe --noprofile --norc -eo pipefail {0}
     env:
-      MAINT_SHELL: ''
+      MAINT_SHELL: 'C:\PROGRA~1\Git\bin\bash.exe'
     steps:
       - uses: actions/checkout@v4
         with:

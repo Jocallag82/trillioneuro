@@ -1,4 +1,4 @@
-# Maintenance triage. Managed by portfolio-intel/maintenance (kit 1.0.0):
+# Maintenance triage. Managed by portfolio-intel/maintenance (kit 1.1.0):
 # reinstall with the kit's install.mjs instead of editing here.
 #
 # Daily: checks this repository (CI status, npm audit, Next.js and Node.js
@@ -33,10 +33,13 @@ concurrency:
 
 jobs:
   triage:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, minipc]
     timeout-minutes: 60
+    defaults:
+      run:
+        shell: C:\PROGRA~1\Git\bin\bash.exe --noprofile --norc -eo pipefail {0}
     env:
-      MAINT_SHELL: ''
+      MAINT_SHELL: 'C:\PROGRA~1\Git\bin\bash.exe'
     steps:
       - uses: actions/checkout@v4
         with:

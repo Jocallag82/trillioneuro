@@ -10,6 +10,14 @@ updates:
     ignore:
       - dependency-name: '*'
         update-types: ['version-update:semver-major']
+      # Payment SDKs change API types and money paths: a person updates them.
+      - dependency-name: 'stripe'
+      - dependency-name: '@stripe/*'
+      - dependency-name: '@paddle/*'
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
+    # Major action versions can change runner requirements; minors merge by themselves.
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']

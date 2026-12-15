@@ -22,6 +22,8 @@ import path from 'node:path';
  *   guard: import('./guard.mjs').GuardConfig,
  *   probes: Probe[],
  *   databases: string[],
+ *   autoMerge: { enabled: boolean, dependabot: boolean, maintTasks: string[], denyPackages: string[], allowZeroMinor: boolean, maxPerRun: number },
+ *   deploy: { teamId: string, rollback: boolean, rounds: number, gapSec: number, settleSec: number, projects: Record<string, { probes: Probe[] }> },
  * }} MaintConfig
  */
 
@@ -38,6 +40,9 @@ export const DEFAULTS = {
   guard: {},
   probes: [],
   databases: [],
+  // Deterministic fixes only; payment SDKs never update by themselves.
+  autoMerge: { enabled: true, dependabot: true, maintTasks: ['audit', 'lint'], denyPackages: ['stripe', '@stripe/*', '@paddle/*', 'paddle*'], allowZeroMinor: true, maxPerRun: 3 },
+  deploy: { teamId: '', rollback: true, rounds: 3, gapSec: 40, settleSec: 45, projects: {} },
 };
 
 const SEV = ['critical', 'high', 'medium', 'low', 'info'];
@@ -94,6 +99,21 @@ export function normalizeConfig(raw) {
   const probes = r.probes ?? [];
   if (!Array.isArray(probes) || !probes.every((p) => typeof p?.url === 'string' && /^https:\/\//.test(p.url))) errors.push('probes must be a list of { url: "https://..." }');
 
+  const validProbes = (/** @type {unknown} */ ps) => Array.isArray(ps) && ps.every((p) => typeof p?.url === 'string' && /^https:\/\//.test(p.url));
+  const projectsRaw = r.deploy?.projects ?? {};
+  /** @type {Record<string, { probes: Probe[] }>} */ const deployProjects = {};
+  if (projectsRaw && typeof projectsRaw === 'object' && !Array.isArray(projectsRaw)) {
+    for (const [name, v] of Object.entries(projectsRaw)) {
+      if (!/^[a-z0-9][a-z0-9._-]*$/i.test(name) || !validProbes(/** @type {any} */ (v)?.probes)) { errors.push(`deploy.projects.${name} must be { probes: [{ url: "https://..." }] }`); continue; }
+      deployProjects[name] = { probes: /** @type {any} */ (v).probes };
+    }
+  } else errors.push('deploy.projects must map Vercel project names to { probes }');
+  const strList = (/** @type {unknown} */ v, /** @type {string} */ name, /** @type {string[]} */ dflt) => {
+    if (v === undefined) return dflt;
+    if (Array.isArray(v) && v.every((x) => typeof x === 'string' && x)) return v;
+    errors.push(`${name} must be a list of strings`); return dflt;
+  };
+
   const cfg = {
     nodeVersion: String(r.nodeVersion ?? d.nodeVersion),
     runners: {
@@ -127,7 +147,25 @@ export function normalizeConfig(raw) {
     },
     probes: Array.isArray(probes) ? probes : [],
     databases: Array.isArray(r.databases) ? r.databases.map(String) : [],
+    autoMerge: {
+      enabled: bool(r.autoMerge?.enabled, 'autoMerge.enabled', d.autoMerge.enabled),
+      dependabot: bool(r.autoMerge?.dependabot, 'autoMerge.dependabot', d.autoMerge.dependabot),
+      maintTasks: strList(r.autoMerge?.maintTasks, 'autoMerge.maintTasks', d.autoMerge.maintTasks).filter((t) => t === 'audit' || t === 'lint'),
+      // Repository entries add to the payment defaults; they never replace them.
+      denyPackages: [...new Set([...d.autoMerge.denyPackages, ...strList(r.autoMerge?.denyPackages, 'autoMerge.denyPackages', [])])],
+      allowZeroMinor: bool(r.autoMerge?.allowZeroMinor, 'autoMerge.allowZeroMinor', d.autoMerge.allowZeroMinor),
+      maxPerRun: num(r.autoMerge?.maxPerRun, 'autoMerge.maxPerRun', d.autoMerge.maxPerRun, 1, 20),
+    },
+    deploy: {
+      teamId: String(r.deploy?.teamId ?? ''),
+      rollback: bool(r.deploy?.rollback, 'deploy.rollback', d.deploy.rollback),
+      rounds: num(r.deploy?.rounds, 'deploy.rounds', d.deploy.rounds, 1, 10),
+      gapSec: num(r.deploy?.gapSec, 'deploy.gapSec', d.deploy.gapSec, 5, 300),
+      settleSec: num(r.deploy?.settleSec, 'deploy.settleSec', d.deploy.settleSec, 0, 600),
+      projects: deployProjects,
+    },
   };
+  if (cfg.deploy.teamId && !/^team_[A-Za-z0-9]+$/.test(cfg.deploy.teamId)) errors.push('deploy.teamId must be a Vercel team id (team_...)');
   if (r.databases !== undefined && !(Array.isArray(r.databases) && r.databases.every((x) => typeof x === 'string' && /^[a-z0-9_]+$/i.test(x)))) errors.push('databases must list read-only connection names (DQ_DB_<NAME>)');
   if (!/^[0-9a-z.\-]+$/i.test(cfg.ai.claudeCodeVersion)) errors.push('ai.claudeCodeVersion must be a version number');
   if (errors.length) throw new Error(`.maintenance.json is invalid:\n- ${errors.join('\n- ')}`);

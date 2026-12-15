@@ -1,0 +1,42 @@
+# Weekly digest. Managed by portfolio-intel/maintenance (kit 1.1.0):
+# reinstall with the kit's install.mjs instead of editing here.
+#
+# Every Monday opens one new issue summarising the week (jobs, automatic
+# merges, incidents, what waits by policy) and closes the previous one.
+# GitHub emails it to the owner; no email service or key is involved.
+name: maint-digest
+
+on:
+  schedule:
+    - cron: '46 7 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+  actions: read
+
+concurrency:
+  group: maint-digest
+  cancel-in-progress: false
+
+jobs:
+  digest:
+    runs-on: [self-hosted, minipc]
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: C:\PROGRA~1\Git\bin\bash.exe --noprofile --norc -eo pipefail {0}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/maint
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Open this week's digest
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node .github/maint/digest.mjs

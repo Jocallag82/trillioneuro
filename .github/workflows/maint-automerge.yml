@@ -1,0 +1,60 @@
+# Auto-merge. Managed by portfolio-intel/maintenance (kit 1.1.0):
+# reinstall with the kit's install.mjs instead of editing here.
+#
+# Merges Dependabot patch/minor updates and deterministic tool fixes
+# (npm audit fix, eslint --fix) once every check on their head commit passed.
+# Never majors, payment SDKs, commercial code or Claude's changes: those wait
+# for a person. Rules in .github/maint/automerge.mjs and .maintenance.json
+# (autoMerge). A merge deploys; maint-deploy-guard rolls a bad release back.
+#
+# Runs on the self-hosted runner, so it costs nothing. The schedule is the
+# main trigger because workflow_run events started by Dependabot get a
+# read-only token.
+name: maint-automerge
+
+on:
+  schedule:
+    - cron: '37 */2 * * *'
+  workflow_run:
+    workflows: [maint-fix]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Report only; merge nothing
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  checks: read
+  statuses: read
+
+concurrency:
+  group: maint-automerge
+  cancel-in-progress: false
+
+jobs:
+  automerge:
+    runs-on: [self-hosted, minipc]
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: C:\PROGRA~1\Git\bin\bash.exe --noprofile --norc -eo pipefail {0}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/maint
+            .maintenance.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Merge what passed
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node .github/maint/automerge.mjs ${{ inputs.dry_run && '--dry-run' || '' }}

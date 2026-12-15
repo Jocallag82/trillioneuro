@@ -15,11 +15,14 @@
  *   forbidden automation must never change this (DNS, domains, certificates,
  *             billing, hosting settings, databases); the issue says so
  *
- * Every PR, whatever its action, waits for human review. Nothing here merges
- * or deploys.
+ * Merging (kit 1.1): Dependabot patch/minor updates and the deterministic
+ * tools' PRs (`auto`: npm audit fix, eslint --fix) merge by themselves once
+ * every check passed (automerge.mjs); merging deploys and the deploy guard
+ * rolls a bad release back. Claude's PRs (`ai`, `approval`), majors, payment
+ * SDKs and commercial code always wait for human review.
  */
 
-export const KIT_VERSION = '1.0.0';
+export const KIT_VERSION = '1.1.0';
 
 /** @typedef {'auto'|'ai'|'approval'|'track'|'forbidden'} Action */
 /** @typedef {'critical'|'high'|'medium'|'low'|'info'} Severity */

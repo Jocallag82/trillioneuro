@@ -1,0 +1,46 @@
+# Deploy guard. Managed by portfolio-intel/maintenance (kit 1.1.0):
+# reinstall with the kit's install.mjs instead of editing here.
+#
+# When Vercel reports a production deployment ready, probes the project's
+# public URLs (.maintenance.json deploy.projects). If most rounds fail it rolls
+# production back to the previous deployment, re-probes, and promotes the
+# release back if the rollback did not help (the outage is elsewhere). Needs
+# the VERCEL_TOKEN secret to roll back; without it, it only opens an issue.
+name: maint-deploy-guard
+
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+  issues: write
+  deployments: read
+
+concurrency:
+  group: maint-deploy-guard-${{ github.event.deployment.environment }}
+  cancel-in-progress: true
+
+jobs:
+  guard:
+    if: github.event.deployment_status.state == 'success' && startsWith(github.event.deployment.environment, 'Production')
+    runs-on: [self-hosted, minipc]
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: C:\PROGRA~1\Git\bin\bash.exe --noprofile --norc -eo pipefail {0}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/maint
+            .maintenance.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Probe production and roll back if broken
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: node .github/maint/deploy-guard.mjs
