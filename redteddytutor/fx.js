@@ -147,7 +147,7 @@
     stats.setAttribute('aria-label', 'Red Teddy Tutor at a glance');
     stats.innerHTML = '<div class="wrap"><ul>' +
       '<li><b data-fxc="skills">80</b><span>skills, K to grade 12</span></li>' +
-      '<li><b data-fxc="9">9</b><span>Play Zone games, ages 1–5</span></li>' +
+      '<li><b data-fxc="16">16</b><span>Play Zone games, ages 1–5</span></li>' +
       '<li><b data-fxc="6">6</b><span>spaced reviews per skill</span></li>' +
       '<li><b data-fxc="0">0</b><span>adverts. Ever.</span></li></ul></div>';
     marq.after(stats);

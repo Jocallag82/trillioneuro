@@ -274,6 +274,144 @@ const GAMES = [
       });
     },
   },
+
+  // ── December 2026 additions ──
+  {
+    id: 'more-fewer', icon: '🍪', title: 'More or Fewer', ages: '3–5', blurb: 'Which plate has more? Which has fewer?',
+    async round() {
+      const top = Math.min(3 + S.level, 9);
+      const a = 1 + Math.floor(Math.random() * top);
+      let b = 1 + Math.floor(Math.random() * top);
+      if (b === a) b = a === top ? a - 1 : a + 1;
+      const item = pick([['cookie', '🍪'], ['apple', '🍎'], ['star', '⭐'], ['fish', '🐟'], ['strawberry', '🍓']]);
+      const goal = pick(['more', 'fewer']);
+      const counts = shuffle([a, b]);
+      const right = goal === 'more' ? Math.max(a, b) : Math.min(a, b);
+      stage().innerHTML = `<div class="z-plates">${counts.map((n) => `<button type="button" class="z-pl" data-n="${n}" aria-label="${n} ${item[0]}${n === 1 ? '' : 's'}">${item[1].repeat(n)}</button>`).join('')}</div>`;
+      teddy(`Which plate has ${goal} ${item[0]}s?`);
+      return new Promise((done) => {
+        stage().querySelectorAll('.z-pl').forEach((p) => p.addEventListener('click', async () => {
+          const n = +p.dataset.n;
+          if (n === right) { bounce(p); await win(`Yes! ${cap(NUM[n])} ${item[0]}${n === 1 ? '' : 's'} is ${goal}!`); done(); }
+          else { wiggle(p); miss(); teddy(`That plate has ${NUM[n]}. Count them and try again!`); }
+        }));
+      });
+    },
+  },
+  {
+    id: 'letter-hunt', icon: '🔤', title: 'Letter Hunt', ages: '3–5', blurb: 'Find the letter Red Teddy asks for.',
+    async round() {
+      const pool = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.slice(0, Math.min(26, 6 + S.level * 2)).split('');
+      const L = pick(pool);
+      const alike = ['EF', 'MNW', 'OQCG', 'PRB', 'ILT', 'UV', 'DO', 'KXY', 'HN'];
+      const near = (x) => alike.some((g) => g.includes(L) && g.includes(x));
+      const others = shuffle(pool.filter((x) => x !== L && !near(x))).slice(0, S.level < 5 ? 2 : 3);
+      const opts = shuffle([L, ...others]);
+      stage().innerHTML = `<div class="z-sizes">${opts.map((x) => `<button type="button" class="z-size z-letter" data-l="${x}" aria-label="letter ${x}">${x}</button>`).join('')}</div>`;
+      teddy(`Find the letter ${L}!`);
+      return new Promise((done) => {
+        stage().querySelectorAll('.z-size').forEach((b) => b.addEventListener('click', async () => {
+          if (b.dataset.l === L) { bounce(b); await win(`Yes! That's the letter ${L}!`); done(); }
+          else { wiggle(b); miss(); teddy(`That's the letter ${b.dataset.l}. Find ${L}!`); }
+        }));
+      });
+    },
+  },
+  {
+    id: 'first-sound', icon: '🔊', title: 'Starting Sounds', ages: '4–5', blurb: 'What letter does the word start with?',
+    async round() {
+      const W = [['apple', '🍎', 'a'], ['ball', '⚽', 'b'], ['cat', '🐱', 'c'], ['dog', '🐶', 'd'], ['egg', '🥚', 'e'], ['fish', '🐟', 'f'], ['guitar', '🎸', 'g'],
+        ['hat', '🎩', 'h'], ['kite', '🪁', 'k'], ['lion', '🦁', 'l'], ['moon', '🌙', 'm'], ['orange', '🍊', 'o'], ['pig', '🐷', 'p'], ['rabbit', '🐰', 'r'],
+        ['sun', '☀️', 's'], ['tent', '⛺', 't'], ['umbrella', '☂️', 'u'], ['web', '🕸️', 'w'], ['zebra', '🦓', 'z']];
+      const alike = { c: 'kq', k: 'cq', s: 'c', g: 'j', f: 'v', b: 'p', p: 'b', d: 't', t: 'd', m: 'n' };
+      const w = pick(W.slice(0, Math.min(W.length, 8 + S.level * 2)));
+      const bad = new Set([w[2], ...(alike[w[2]] || '')]);
+      const others = shuffle(W.map((x) => x[2]).filter((x) => !bad.has(x))).slice(0, 2);
+      const opts = shuffle([w[2], ...others]);
+      stage().innerHTML = `<div class="z-bigpic" aria-hidden="true">${w[1]}</div><div class="z-sizes">${opts.map((x) => `<button type="button" class="z-size z-letter" data-l="${x}" aria-label="letter ${x}">${x.toUpperCase()}</button>`).join('')}</div>`;
+      teddy(`${cap(w[0])}! What letter does ${w[0]} start with?`);
+      return new Promise((done) => {
+        stage().querySelectorAll('.z-size').forEach((b) => b.addEventListener('click', async () => {
+          if (b.dataset.l === w[2]) { bounce(b); await win(`${cap(w[0])} starts with ${w[2].toUpperCase()}!`); done(); }
+          else { wiggle(b); miss(); teddy(`Say ${w[0]} slowly. What is the first sound?`); }
+        }));
+      });
+    },
+  },
+  {
+    id: 'number-hunt', icon: '🔢', title: 'Number Hunt', ages: '2–5', blurb: 'Find the number Red Teddy asks for.',
+    async round() {
+      const max = S.level < 3 ? 5 : S.level < 7 ? 10 : 20;
+      const n = 1 + Math.floor(Math.random() * max);
+      const pool = shuffle(Array.from({ length: max }, (_, i) => i + 1).filter((x) => x !== n && Math.abs(x - n) > (max > 10 ? 2 : 0)));
+      const opts = shuffle([n, ...pool.slice(0, S.level < 5 ? 2 : 3)]);
+      stage().innerHTML = `<div class="z-sizes">${opts.map((x) => `<button type="button" class="z-size z-letter" data-n="${x}" aria-label="number ${x}">${x}</button>`).join('')}</div>`;
+      teddy(`Find the number ${n}!`);
+      return new Promise((done) => {
+        stage().querySelectorAll('.z-size').forEach((b) => b.addEventListener('click', async () => {
+          if (+b.dataset.n === n) { bounce(b); await win(`Yes! That's ${n}!`); done(); }
+          else { wiggle(b); miss(); teddy(`That's ${b.dataset.n}. Find ${n}!`); }
+        }));
+      });
+    },
+  },
+  {
+    id: 'odd-one-out', icon: '🧐', title: 'Odd One Out', ages: '3–5', blurb: 'Three are the same. Which one is different?',
+    async round() {
+      const [a, b] = sample(ANIMALS, 2);
+      const k = S.level < 4 ? 3 : 4;
+      const tiles = shuffle([b, ...Array.from({ length: k - 1 }, () => a)]);
+      stage().innerHTML = `<div class="z-sizes">${tiles.map((t) => `<button type="button" class="z-size" data-a="${t[0]}" aria-label="${t[0]}">${t[1]}</button>`).join('')}</div>`;
+      teddy('Which one is different?');
+      return new Promise((done) => {
+        stage().querySelectorAll('.z-size').forEach((x) => x.addEventListener('click', async () => {
+          if (x.dataset.a === b[0]) { bounce(x); await win(`Yes! The ${b[0]} is different!`); done(); }
+          else { wiggle(x); miss(); teddy('Look again. Three are the same!'); }
+        }));
+      });
+    },
+  },
+  {
+    id: 'pattern-train', icon: '🚂', title: 'Pattern Train', ages: '3–5', blurb: 'What colour comes next in the pattern?',
+    async round() {
+      const rule = S.level < 4 ? 'AB' : S.level < 7 ? pick(['AAB', 'ABB']) : 'ABC';
+      const kit = sample(BALLOON, rule.length === 3 ? 3 : 2);
+      const seq = Array.from({ length: rule.length * 2 + 1 }, (_, i) => kit['ABC'.indexOf(rule[i % rule.length])]);
+      const answer = seq[seq.length - 1];
+      const wrong = shuffle(BALLOON.filter((c) => c !== answer)).slice(0, 2);
+      const opts = shuffle([answer, ...wrong]);
+      const tile = (c) => `<span class="z-tile-s" aria-hidden="true">${shape('circle', c)}</span>`;
+      stage().innerHTML = `<div class="z-train" role="img" aria-label="A pattern of coloured circles">${seq.slice(0, -1).map(tile).join('')}<span class="z-tile-s z-gap" aria-hidden="true">?</span></div>
+        <div class="z-sizes">${opts.map((c) => `<button type="button" class="z-size" data-c="${c}" aria-label="${c}">${shape('circle', c)}</button>`).join('')}</div>`;
+      teddy('What comes next in the pattern?');
+      return new Promise((done) => {
+        stage().querySelectorAll('.z-size').forEach((b) => b.addEventListener('click', async () => {
+          if (b.dataset.c === answer) { bounce(b); stage().querySelector('.z-gap').innerHTML = shape('circle', answer); await win(`Yes! ${cap(answer)} comes next!`); done(); }
+          else { wiggle(b); miss(); teddy('Say the pattern out loud from the start. What comes next?'); }
+        }));
+      });
+    },
+  },
+  {
+    id: 'rhyme-time', icon: '🎶', title: 'Rhyme Time', ages: '3–5', blurb: 'Which word sounds like the one Teddy says?',
+    async round() {
+      const F = [[['cat', '🐱'], ['hat', '🎩']], [['dog', '🐶'], ['log', '🪵']], [['bee', '🐝'], ['tree', '🌳']], [['car', '🚗'], ['star', '⭐']],
+        [['fox', '🦊'], ['box', '📦']], [['mouse', '🐭'], ['house', '🏠']], [['boat', '⛵'], ['coat', '🧥']], [['ring', '💍'], ['king', '👑']],
+        [['hen', '🐔'], ['pen', '🖊️']], [['bear', '🐻'], ['chair', '🪑']]];
+      const fi = Math.floor(Math.random() * F.length);
+      const [t, r] = shuffle(F[fi]);
+      const outsiders = shuffle(F.filter((_, i) => i !== fi).map((f) => pick(f))).slice(0, S.level < 4 ? 1 : 2);
+      const opts = shuffle([r, ...outsiders]);
+      stage().innerHTML = `<div class="z-bigpic" aria-hidden="true">${t[1]}</div><div class="z-sizes">${opts.map((o) => `<button type="button" class="z-size" data-w="${o[0]}" aria-label="${o[0]}">${o[1]}</button>`).join('')}</div>`;
+      teddy(`${cap(t[0])}! Which one rhymes with ${t[0]}?`);
+      return new Promise((done) => {
+        stage().querySelectorAll('.z-size').forEach((b) => b.addEventListener('click', async () => {
+          if (b.dataset.w === r[0]) { bounce(b); await win(`${cap(t[0])} and ${r[0]} rhyme!`); done(); }
+          else { wiggle(b); miss(); teddy(`${cap(t[0])}, ${b.dataset.w}. They don't rhyme. Try again!`); }
+        }));
+      });
+    },
+  },
 ];
 
 // Colouring pages: every region with data-r can be filled.

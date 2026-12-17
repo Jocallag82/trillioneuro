@@ -19,7 +19,7 @@ Only email + optional audience are collected.
 
 ## Free learning activities (`/learn/`)
 Static, no build step. Served from `redteddytutor.com/learn/` (routes in root `vercel.json`).
-- `learn/js/content.js` — the starter library (29 activities, ages 2–3 / 3–5 / 5–7). Answers are pre-authored. Step kinds: `choice` (tap one option; `listen: true` plays the question aloud), `drop` (drag or tap each item onto its target: shapes into holes, grouping, pattern building) and `memory` (find matching pairs; the board is shuffled once per attempt).
+- `learn/js/content.js` — the starter library (29 hand-written activities plus 165 added in `content-more.js`, ages 2–3 / 3–5 / 5–7; `scripts/more-content.test.mjs` re-derives every added answer). Answers are pre-authored. Step kinds: `choice` (tap one option; `listen: true` plays the question aloud), `drop` (drag or tap each item onto its target: shapes into holes, grouping, pattern building) and `memory` (find matching pairs; the board is shuffled once per attempt).
 - `learn/js/engine.js` — validation, answer checking, hints (two per question) and retries. A third miss reveals the answer without penalty.
 - `learn/js/progress.js` — device-only progress in `localStorage` (`rtt.learn.v1`). Recommendations and trends use first-try answers only.
 - `learn/js/player.js`, `learn/js/parent.js` — UI. Spoken instructions use the browser's speech synthesis, start only after a tap, and always appear as captions.

@@ -9,6 +9,7 @@
 // Bands, domains and skills now come from the shared learning framework, so the
 // starter library, the generated practice and Teddy's Bakery use one set of ids.
 import { BANDS, DOMAINS, SKILLS } from './curriculum/framework.js';
+import { MORE } from './content-more.js';
 
 export { BANDS, DOMAINS, SKILLS };
 
@@ -25,7 +26,7 @@ const shape = (id, label) => ({ id, label, visual: { kind: 'shape', shape: id } 
 const word = (label) => ({ id: label.toLowerCase(), label });
 const num = (n) => ({ id: String(n), label: String(n) });
 
-export const ACTIVITIES = [
+const BASE_ACTIVITIES = [
   // ---- Counting ----
   {
     id: 'count-dots-3', title: 'Count the dots', domain: 'Counting', band: '2-3', level: 1, skill: 'count-to-5',
@@ -565,3 +566,6 @@ export const ACTIVITIES = [
     }],
   },
 ];
+
+// The original hand-written set plus the December 2026 additions (content-more.js).
+export const ACTIVITIES = [...BASE_ACTIVITIES, ...MORE];
