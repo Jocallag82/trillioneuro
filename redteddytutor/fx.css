@@ -1,0 +1,117 @@
+/* Red Teddy Tutor: the motion layer, shared by the home page, the three stage
+   pages and the learning app. Progressive enhancement only:
+   - nothing is hidden until fx.js has run and measured the page;
+   - everything here is transform / opacity / filter;
+   - prefers-reduced-motion switches the lot off (bottom of file). */
+
+/* ── scroll progress ─────────────────────────────────────────────── */
+.fx-progress{position:fixed;top:0;left:0;right:0;height:4px;z-index:90;transform-origin:0 50%;transform:scaleX(var(--fx-sp,0));
+  background:linear-gradient(90deg,#c8353d,#f3d79c,#d9a441,#c8353d);background-size:200% 100%;animation:fx-slide 4s linear infinite;
+  box-shadow:0 0 14px rgba(217,164,65,.7);pointer-events:none}
+@keyframes fx-slide{to{background-position:-200% 0}}
+
+/* ── generic reveal ──────────────────────────────────────────────── */
+.fx [data-fxr="p"]{opacity:0;transform:translateY(30px) scale(.97);filter:blur(5px)}
+.fx [data-fxr="in"]{opacity:1;transform:none;filter:none;
+  transition:opacity .8s cubic-bezier(.2,.8,.2,1) var(--fxd,0ms),transform .8s cubic-bezier(.2,.8,.2,1) var(--fxd,0ms),filter .8s ease var(--fxd,0ms)}
+
+/* ── hero: parallax, sparkles, living headline ───────────────────── */
+.fx .hx{overflow:hidden}
+.fx .hx-art img{transform:scale(1.07) translate3d(calc(var(--fx-px,0) * -16px),calc(var(--fx-py,0) * -10px),0);transition:transform .35s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.fx .hx-copy{transform:translate3d(calc(var(--fx-px,0) * 6px),calc(var(--fx-py,0) * 4px),0);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.fx-spark{position:absolute;bottom:-20px;pointer-events:none;color:var(--gold-l,#f3d79c);opacity:0;text-shadow:0 0 12px rgba(243,215,156,.9);
+  animation:fx-rise var(--t,14s) linear var(--dl,0s) infinite;font-size:var(--s,14px);z-index:1}
+@keyframes fx-rise{0%{transform:translate3d(0,0,0) rotate(0);opacity:0}10%{opacity:.9}85%{opacity:.7}100%{transform:translate3d(var(--dx,30px),-105vh,0) rotate(var(--r,200deg));opacity:0}}
+.fx .hx h1 em{background:linear-gradient(100deg,#f3d79c 20%,#fff 45%,#d9a441 70%,#f3d79c);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent;animation:fx-gold 5s ease-in-out infinite;text-decoration-color:#c8353d}
+@keyframes fx-gold{0%,100%{background-position:0 0}50%{background-position:100% 0}}
+.fx .hx h1,.fx .hx .eyebrow,.fx .hx .lead,.fx .hx-ctas,.fx .hx .meet{animation:fx-up .9s cubic-bezier(.2,.8,.2,1) both}
+.fx .hx .eyebrow{animation-delay:.05s}.fx .hx h1{animation-delay:.15s}.fx .hx .lead{animation-delay:.35s}.fx .hx-ctas{animation-delay:.5s}.fx .hx .meet{animation-delay:.65s}
+@keyframes fx-up{from{opacity:0;transform:translateY(26px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.fx-cue{position:absolute;left:50%;bottom:18px;width:24px;height:38px;margin-left:-12px;border:2px solid rgba(255,255,255,.55);border-radius:14px;z-index:2;pointer-events:none}
+.fx-cue::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:#fff;animation:fx-cue 1.8s ease-in-out infinite}
+@keyframes fx-cue{0%,100%{transform:translateY(0);opacity:1}60%{transform:translateY(12px);opacity:.15}}
+
+/* ── buttons: shimmer + press ────────────────────────────────────── */
+.fx .btn-red,.fx .btn-play{position:relative;overflow:hidden;isolation:isolate}
+.fx .btn-red::after,.fx .btn-play::after{content:"";position:absolute;inset:0;width:40%;z-index:-1;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:translateX(-130%) skewX(-18deg);animation:fx-shine 4s 1.5s ease-in-out infinite}
+@keyframes fx-shine{from{transform:translateX(-130%) skewX(-18deg)}to{transform:translateX(330%) skewX(-18deg)}}
+.fx .btn:active{transform:translateY(2px) scale(.98)}
+
+/* ── marquee of real topics ──────────────────────────────────────── */
+.fx-marq{background:var(--navy,#0e1830);border-block:1px solid rgba(255,255,255,.1);padding:16px 0;overflow:hidden;position:relative;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.fx-marq-track{display:flex;width:max-content;animation:fx-marq 70s linear infinite}
+.fx-marq:hover .fx-marq-track{animation-play-state:paused}
+.fx-marq-row{display:flex;gap:12px;padding-right:12px}
+.fx-marq span{white-space:nowrap;padding:9px 20px;border-radius:999px;background:rgba(255,255,255,.07);color:#e7ecf8;font-weight:700;font-size:.98rem;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.fx-marq span:nth-child(3n){background:rgba(217,164,65,.16);color:#f3d79c}
+.fx-marq span:nth-child(4n+1){background:rgba(200,53,61,.2);color:#ffd9d9}
+@keyframes fx-marq{to{transform:translateX(-50%)}}
+
+/* ── stats band ──────────────────────────────────────────────────── */
+.fx-stats{background:linear-gradient(180deg,var(--paper,#fffdf8),var(--ivory,#faf6ef));padding:44px 0 8px}
+.fx-stats ul{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:0;padding:0}
+.fx-stats li{text-align:center;padding:22px 12px;border-radius:22px;background:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.fx-stats li::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,var(--red,#a3171f),var(--gold,#d9a441))}
+.fx-stats b{display:block;font-family:var(--serif,Georgia,serif);font-size:clamp(2rem,5vw,3.2rem);line-height:1;color:var(--red,#a3171f);font-variant-numeric:tabular-nums}
+.fx-stats span{display:block;margin-top:8px;color:var(--mute,#57514b);font-weight:700;font-size:.95rem}
+@media (max-width:760px){.fx-stats ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ── 3D tilt cards ───────────────────────────────────────────────── */
+.fx-tilt{transform:perspective(900px) rotateX(var(--fx-rx,0deg)) rotateY(var(--fx-ry,0deg)) translateZ(0);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s;position:relative;will-change:transform}
+.fx-tilt.is-on{box-shadow:0 30px 60px -20px rgba(14,24,48,.45)}
+.fx-tilt::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;
+  background:radial-gradient(360px circle at var(--fx-gx,50%) var(--fx-gy,50%),rgba(255,255,255,.35),transparent 60%);mix-blend-mode:soft-light}
+.fx-tilt.is-on::after{opacity:1}
+.fx .path-card .pc-art{transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.fx .path-card:hover .pc-art{transform:translateY(-4px) rotate(-5deg) scale(1.05)}
+
+/* ── timeline: how a session works ───────────────────────────────── */
+.fx .journey{position:relative}
+.fx .journey li{transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.fx .journey li .j-n{transition:transform .5s cubic-bezier(.3,1.6,.5,1),box-shadow .5s,background .5s}
+.fx .journey li.fx-lit .j-n{transform:scale(1.18) rotate(-6deg);box-shadow:0 0 0 8px rgba(217,164,65,.3),0 10px 24px -6px rgba(163,23,31,.6)}
+.fx .journey li:hover{transform:translateY(-6px)}
+
+/* ── demo: streak + celebrations ─────────────────────────────────── */
+.fx-streak{display:inline-flex;align-items:center;gap:8px;margin:14px 0 0 34px;max-width:calc(100% - 52px);padding:7px 14px;border-radius:999px;font-weight:700;font-size:.92rem;
+  background:var(--ivory2,#f2eadb);color:var(--ink,#1d1a1a);box-shadow:inset 0 0 0 1px var(--line,rgba(29,26,26,.12));transition:background .3s,transform .3s}
+.fx-streak.is-hot{background:linear-gradient(90deg,#fde7a8,#f6c34a);transform:scale(1.05)}
+.fx-streak .st{display:inline-block;transition:transform .4s cubic-bezier(.3,1.8,.5,1)}
+.fx-streak.pop .st{transform:scale(1.6) rotate(24deg)}
+.fx .demo-opt.is-right{animation:fx-yes .6s cubic-bezier(.3,1.6,.5,1)}
+.fx .demo-opt.is-wrong{animation:fx-no .4s ease}
+@keyframes fx-yes{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes fx-no{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+
+/* ── particles (burst + play-zone trail) ─────────────────────────── */
+.fx-p{position:fixed;left:0;top:0;z-index:95;pointer-events:none;font-size:var(--s,18px);line-height:1;color:var(--c,#d9a441);
+  animation:fx-burst var(--t,900ms) cubic-bezier(.15,.7,.3,1) forwards;will-change:transform,opacity;text-shadow:0 0 8px rgba(255,255,255,.6)}
+@keyframes fx-burst{0%{transform:translate3d(var(--x),var(--y),0) scale(.3) rotate(0);opacity:1}
+  70%{opacity:1}100%{transform:translate3d(calc(var(--x) + var(--dx)),calc(var(--y) + var(--dy)),0) scale(1) rotate(var(--r));opacity:0}}
+.fx-p.trail{animation-name:fx-trail;--t:700ms}
+@keyframes fx-trail{0%{transform:translate3d(var(--x),var(--y),0) scale(.4);opacity:1}100%{transform:translate3d(calc(var(--x) + var(--dx)),calc(var(--y) + 34px),0) scale(1.1) rotate(var(--r));opacity:0}}
+
+/* ── sticky start button (phones, once the hero is gone) ─────────── */
+.fx-sticky{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:80;display:none;justify-content:center;align-items:center;
+  min-height:56px;font-size:1.1rem;box-shadow:0 18px 40px -10px rgba(163,23,31,.8);transform:translateY(140%);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.fx-sticky.show{transform:none}
+@media (max-width:760px){.fx-sticky{display:flex}}
+
+/* ── stage pages ─────────────────────────────────────────────────── */
+.fx .pg-hero h1,.fx .pg-hero .lead,.fx .pg-hero .cta-row{animation:fx-up .9s cubic-bezier(.2,.8,.2,1) both}
+.fx .pg-hero .lead{animation-delay:.18s}.fx .pg-hero .cta-row{animation-delay:.32s}
+.fx .pg-hero-grid>*:last-child{animation:fx-float 6s ease-in-out infinite}
+@keyframes fx-float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-12px) rotate(.6deg)}}
+
+@media (prefers-reduced-motion:reduce){
+  .fx-progress,.fx-spark,.fx .hx h1 em,.fx .btn-red::after,.fx .btn-play::after,.fx-marq-track,.fx-cue::after,
+  .fx .hx h1,.fx .hx .eyebrow,.fx .hx .lead,.fx .hx-ctas,.fx .hx .meet,.fx .pg-hero h1,.fx .pg-hero .lead,.fx .pg-hero .cta-row,
+  .fx .pg-hero-grid>*:last-child,.fx .demo-opt.is-right,.fx .demo-opt.is-wrong{animation:none!important}
+  .fx .hx h1 em{background:none;color:inherit;-webkit-text-fill-color:currentColor}
+  .fx [data-fxr="p"]{opacity:1;transform:none;filter:none}
+  .fx-p,.fx-spark,.fx-cue{display:none}
+  .fx-tilt,.fx .hx-art img,.fx .hx-copy{transform:none!important}
+}
