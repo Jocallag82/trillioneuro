@@ -232,7 +232,7 @@ test('recommendations stay in the chosen age band unless "show all" is on', () =
   assert.ok(inBand.every((r) => r.activity.band === '2-3'));
 
   s = updateSettings(s, { showAll: true });
-  assert.ok(recommend(s, ACTIVITIES, 10).some((r) => r.activity.band !== '2-3'));
+  assert.ok(recommend(s, ACTIVITIES, ACTIVITIES.length).some((r) => r.activity.band !== '2-3'));
 });
 
 test('a struggling skill is recommended before new skills', () => {
